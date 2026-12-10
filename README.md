@@ -4,11 +4,28 @@ A minimal, extensionless scripting language and single-file package manager by *
 
 ---
 
+## Want Your Name in `elipsie install`? (1-Minute PR Challenge)
+
+1. Fork `tetragongd/elipsie`
+2. Add **one single `.py` file** inside `packages/<yourpkg>.py` (Python stdlib only, zero external dependencies)
+3. Open a Pull Request — if it's clean and single-file, it gets merged!
+
+---
+
 ## Quick Install
 
-Go to elipsie/ and download interpreter.py .
-Rename it to elipsie.
-Move it to PATH.
+1. Open GitHub and go to the **`tetragongd/elipsie`** repository (`https://github.com`).
+2. Download **`interpreter.py`**.
+3. Move **`interpreter.py`** into any folder on your **`PATH`**:
+   * **Linux / macOS:**
+     ```bash
+     chmod +x interpreter.py && sudo mv interpreter.py /usr/local/bin/elipsie
+     ```
+   * **Windows:** Put `interpreter.py` into any folder on your `PATH` (for example `C:\bin\interpreter.py`) and add a 1-line `elipsie.cmd` file next to it:
+     ```bat
+     @python "%~dp0interpreter.py" %*
+     ```
+
 ---
 
 ## Usage
@@ -121,10 +138,9 @@ time.now()
 
 ---
 
-## Contributing a Package (Pull Request)
+## Package Rules (One File = One Package)
 
-### Rules (One File = One Package)
-1. Add **one single `.py` file** at `packages/<packagename>.py`.
+1. Every package is **one single `.py` file** at `packages/<packagename>.py`.
 2. **Zero dependencies:** Packages cannot depend on other ElipsiE packages or third-party `pip` libraries.
 3. **Need helper code? Include it yourself** inside your own `packages/<packagename>.py` using Python's standard library only.
 4. Define `register(interp)` to map your `object.action(` token(s) to handler functions `(interp, stmt)`.
