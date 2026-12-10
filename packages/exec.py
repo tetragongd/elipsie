@@ -35,5 +35,20 @@ def run_file(interp, stmt):
     if output:
         interp.emit(output)
 
+def run_cmd(interp, stmt):
+    # Usage: exec.cmd('ls -la /script')
+    inner = stmt[len("exec.cmd("):-1].strip()
+    command = str(interp.val(inner)).strip()
+    if not command:
+        interp.emit("Usage: exec.cmd(<command>)")
+        return
+
+    res = subprocess.run(command, shell=True, capture_output=True, text=True)
+    interp.vars["exit_code"] = res.returncode
+    output = (res.stdout + res.stderr).rstrip("\n")
+    if output:
+        interp.emit(output)
+
 def register(interp):
     interp.extensions["exec.file("] = run_file
+    interp.extensions["exec.cmd("] = run_cmd
