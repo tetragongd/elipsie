@@ -1,180 +1,254 @@
 #!/usr/bin/env python3
 import sys
+import os
 import re
 import operator
+import urllib.request
+import importlib.util
 
-OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq, "!=": operator.ne}
+PKG_DIR = os.path.expanduser("~/.elipsie/packages")
+REPO_RAW = "https://githubusercontent.com" + "/tetragongd/elipsie/main/packages"
 
-def strip_comments(text):
-    return re.sub(r"/\*.*?\*/", "\n", text, flags=re.DOTALL)
+OPS = {
+    "==": operator.eq,
+    "!=": operator.ne,
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+}
 
-def parse_lit(tok):
-    tok = tok.strip()
-    if (tok.startswith("'") and tok.endswith("'")) or (tok.startswith('"') and tok.endswith('"')):
-        return tok[1:-1]
+def parse_lit(s):
+    s = s.strip()
+    if (s.startswith("'") and s.endswith("'")) or (s.startswith('"') and s.endswith('"')):
+        return s[1:-1]
+    if re.fullmatch(r"-?\d+", s):
+        return int(s)
+    if re.fullmatch(r"-?\d+\.\d+", s):
+        return float(s)
+    return s
+
+def strip_comments(src):
+    return re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
+
+def split_blocks(src):
+    out, buf, depth = [], [], 0
+    for line in src.splitlines():
+        s = line.strip()
+        if not s and depth == 0:
+            continue
+        buf.append(line)
+        depth += s.count("(") - s.count(")")
+        if depth <= 0:
+            out.append("\n".join(buf).strip())
+            buf, depth = [], 0
+    if buf:
+        out.append("\n".join(buf).strip())
+    return out
+
+def install_pkg(name):
+    if not re.match(r"^[a-zA-Z0-9_-]+$", name):
+        print(f"[elipsie] Invalid package name: {name}")
+        return
+    os.makedirs(PKG_DIR, exist_ok=True)
+    url = f"{REPO_RAW}/{name}.py"
+    dest = os.path.join(PKG_DIR, f"{name}.py")
     try:
-        return int(tok)
-    except ValueError:
-        try:
-            return float(tok)
-        except ValueError:
-            return tok
+        urllib.request.urlretrieve(url, dest)
+        print(f"[elipsie] Installed '{name}' -> {dest}")
+    except Exception as e:
+        print(f"[elipsie] Failed to install '{name}': {e}")
 
-def grab_parens(text, start_idx):
-    open_pos = text.find("(", start_idx)
-    if open_pos == -1:
-        raise SyntaxError(f"ElipsiE Error: Expected '(' in:\n{text}")
-    depth, q = 0, None
-    for i in range(open_pos, len(text)):
-        ch = text[i]
-        if q:
-            q = None if ch == q else q
-        elif ch in ("'", '"'):
-            q = ch
-        elif ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth == 0:
-                return text[open_pos + 1:i], i + 1
-    raise SyntaxError(f"ElipsiE Error: Unclosed '(' in:\n{text}")
+def deinst_pkg(name):
+    dest = os.path.join(PKG_DIR, f"{name}.py")
+    if os.path.exists(dest):
+        os.remove(dest)
+        print(f"[elipsie] Deinstalled '{name}'")
+    else:
+        print(f"[elipsie] Package '{name}' is not installed.")
+
+def list_pkgs():
+    if not os.path.isdir(PKG_DIR):
+        print("[elipsie] No packages installed.")
+        return
+    pkgs = sorted(f[:-3] for f in os.listdir(PKG_DIR) if f.endswith(".py"))
+    if not pkgs:
+        print("[elipsie] No packages installed.")
+    else:
+        print("[elipsie] Installed packages:")
+        for p in pkgs:
+            print(f"  - {p}")
 
 class ElipsiE:
-    def __init__(self, cli_args=None):
+    def __init__(self, args=None):
         self.vars = {}
         self.funcs = {}
-        self.cap = []
-        cli_args = cli_args or []
-        self.vars["argc"] = len(cli_args)
-        for idx, item in enumerate(cli_args, start=1):
-            self.vars[f"arg{idx}"] = parse_lit(item)
+        self.out_buf = None
+        self.extensions = {}
+        args = args or []
+        self.vars["argc"] = len(args)
+        for i, a in enumerate(args, 1):
+            self.vars[f"arg{i}"] = parse_lit(a)
+        self.load_packages()
 
-    def emit(self, text):
-        if self.cap:
-            self.cap[-1].append(str(text))
-        else:
-            print(text)
+    def load_packages(self):
+        if not os.path.isdir(PKG_DIR):
+            return
+        for fname in sorted(os.listdir(PKG_DIR)):
+            if fname.endswith(".py"):
+                path = os.path.join(PKG_DIR, fname)
+                spec = importlib.util.spec_from_file_location(f"elipsie_pkg_{fname[:-3]}", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                if hasattr(mod, "register"):
+                    mod.register(self)
 
     def val(self, expr):
         expr = expr.strip()
         if expr.startswith("val."):
-            return self.vars.get(expr[4:].strip(), "")
+            return self.vars.get(expr[4:], "")
         return parse_lit(expr)
 
-    def cond(self, lhs, cstr):
-        m = re.match(r"^\[\[\s*(<=|>=|==|!=|<|>)\s*(.+?)\s*\]\]$", cstr.strip())
-        op, rhs = m.groups()
-        rval = self.val(rhs)
+    def cond(self, left, cexpr):
+        m = re.match(r"^\[\[\s*(==|!=|<=|>=|<|>)\s*(.+?)\s*\]\]$", cexpr.strip())
+        if not m:
+            return False
+        op, rhs = m.group(1), self.val(m.group(2))
         try:
-            return OPS[op](float(lhs), float(rval))
-        except (ValueError, TypeError):
-            return OPS[op](str(lhs), str(rval))
+            return OPS[op](left, rhs)
+        except TypeError:
+            return OPS[op](str(left), str(rhs))
 
-    def split(self, text):
-        stmts, buf, depth, q = [], [], 0, None
-        for raw in text.splitlines():
-            line = raw.strip()
-            if not line or line.startswith("#!"):
-                continue
-            if re.match(r"^(\)\s*)+$", line) and depth - line.count(")") <= 0:
-                buf.append(line)
-                stmts.append("\n".join(buf))
-                buf, depth = [], 0
-                continue
-            buf.append(raw)
-            for ch in line:
-                if q:
-                    q = None if ch == q else q
-                elif ch in ("'", '"'):
-                    q = ch
-                elif ch == "(":
-                    depth += 1
-                elif ch == ")":
-                    depth -= 1
-            if depth <= 0:
-                stmts.append("\n".join(buf))
-                buf, depth = [], 0
-        if buf:
-            stmts.append("\n".join(buf))
-        return stmts
+    def emit(self, text):
+        if self.out_buf is not None:
+            self.out_buf.append(str(text))
+        else:
+            print(text)
 
-    def run(self, body):
-        for s in self.split(body):
-            self.step(s.strip())
+    def run(self, src):
+        for stmt in split_blocks(strip_comments(src)):
+            self.step(stmt)
 
     def step(self, s):
+        s = s.strip()
         if not s:
             return
+
+        # 1. Installed ElipsiE Package Extensions
+        for prefix, handler in self.extensions.items():
+            if s.startswith(prefix):
+                handler(self, s)
+                return
+
+        # 2. block.info( ... )
         if s.startswith("block.info("):
             inner = re.sub(r"\r?\n\s*\)\s*$", "", re.sub(r"^block\.info\(\s*", "", s))
             for k, v in re.findall(r"val\.([a-zA-Z_]\w*)\(\s*([^)]*?)\s*\)", inner, re.DOTALL):
-                self.vars[k] = parse_lit(v)
-        elif s.startswith("fn("):
-            lines = self._unwrap(s, "fn(").strip().splitlines()
-            self.funcs[lines[0].strip()] = "\n".join(lines[1:])
-        elif s.startswith("fn.call("):
-            fn, rest = re.match(r"^([a-zA-Z_]\w*)\s*>\s*(.*)$", self._unwrap(s, "fn.call(").strip(), re.DOTALL).groups()
-            self.cap.append([])
-            self.run(self.funcs[fn])
-            out = "\n".join(self.cap.pop())
-            cstr, t_br, f_br = re.match(r"^for\s+case\s*(\[\[.*?\]\])\s*(.*?)\s*or\s+else\s*(.*)$", rest.strip(), re.DOTALL).groups()
-            self.run(t_br if self.cond(out, cstr) else f_br)
-        elif s.startswith("for case"):
-            m = re.match(r"^for\s+case\s*(\[\[.*?\]\])\s*val\.([a-zA-Z_]\w*)", s, re.DOTALL)
-            cstr, vname = m.groups()
-            t_br, pos = grab_parens(s, m.end())
-            rest = s[pos:].lstrip()
-            if rest.startswith("or else"):
-                f_br, _ = grab_parens(rest, len("or else"))
-            else:
-                f_br = ""
-            self.run(t_br if self.cond(self.vars.get(vname, ""), cstr) else f_br)
-        elif s.startswith("while("):
-            inner = self._unwrap(s, "while(").strip()
-            m = re.match(r"^val\.([a-zA-Z_]\w*)\(\s*\)\s*(\[\[.*?\]\])", inner, re.DOTALL)
-            vname, cstr = m.groups()
-            l_br, pos = grab_parens(inner, m.end())
-            rest = inner[pos:].lstrip()
-            e_br, _ = grab_parens(rest, len("or else")) if rest.startswith("or else") else ("", 0)
-            ran = False
-            while self.cond(self.vars.get(vname), cstr):
-                ran = True
-                self.run(l_br)
-            if not ran:
-                self.run(e_br)
-        elif re.match(r"^([+-]\d+(?:\.\d+)?)\s+val\.([a-zA-Z_]\w*)$", s):
-            d, k = re.match(r"^([+-]\d+(?:\.\d+)?)\s+val\.([a-zA-Z_]\w*)$", s).groups()
-            self.vars[k] += float(d) if "." in d else int(d)
-        elif s.startswith("pr(") and s.endswith(")"):
-            arg = s[3:-1].strip()
-            if (arg.startswith("'") and arg.endswith("'")) or (arg.startswith('"') and arg.endswith('"')):
-                self.emit(arg[1:-1])
-            elif arg.startswith("val."):
-                self.emit(self.val(arg))
-            elif arg in self.funcs:
-                self.run(self.funcs[arg])
-            else:
-                self.emit(arg)
-        else:
-            raise SyntaxError(f"ElipsiE Error: {s}")
+                self.vars[k] = self.val(v)
+            return
 
-    def _unwrap(self, s, prefix):
-        text = s[len(prefix):].rstrip()
-        if text.endswith(")"):
-            text = text[:-1].rstrip()
-        return text
+        # 3. Prefix math: +1 val.x / -1 val.x
+        m = re.match(r"^([+-]\d+)\s+val\.([a-zA-Z_]\w*)$", s)
+        if m:
+            delta, k = int(m.group(1)), m.group(2)
+            cur = self.vars.get(k, 0)
+            self.vars[k] = (cur if isinstance(cur, (int, float)) else 0) + delta
+            return
+
+        # 4. pr(...)
+        if s.startswith("pr(") and s.endswith(")"):
+            inner = s[3:-1].strip()
+            self.emit(self.val(inner))
+            return
+
+        # 5. fn(name ... )
+        if s.startswith("fn("):
+            m = re.match(r"^fn\(\s*([a-zA-Z_]\w*)\s*\n(.*)\)$", s, re.DOTALL)
+            if m:
+                self.funcs[m.group(1)] = m.group(2)
+            return
+
+        # 6. fn.call(name > for case [[ ... ]] ... or else ... )
+        if s.startswith("fn.call("):
+            m = re.match(
+                r"^fn\.call\(\s*([a-zA-Z_]\w*)\s*>\s*for\s+case\s+(\[\[.*?\]\])\s*(.*?)\s*or\s+else\s*(.*)\)$",
+                s,
+                re.DOTALL,
+            )
+            if m:
+                fname, cexpr, if_body, else_body = m.groups()
+                prev_buf = self.out_buf
+                self.out_buf = []
+                self.run(self.funcs.get(fname, ""))
+                captured = "\n".join(self.out_buf)
+                self.out_buf = prev_buf
+                res = parse_lit(captured)
+                self.run(if_body if self.cond(res, cexpr) else else_body)
+            return
+
+        # 7. while( val.x( ) [[ ... ]] ( ... ) or else ( ... ) )
+        if s.startswith("while("):
+            m = re.match(
+                r"^while\(\s*val\.([a-zA-Z_]\w*)\(\s*\)\s*(\[\[.*?\]\])\s*\((.*)\)\s*or\s+else\s*\((.*)\)\s*\)$",
+                s,
+                re.DOTALL,
+            )
+            if m:
+                k, cexpr, body, else_body = m.groups()
+                while self.cond(self.vars.get(k, ""), cexpr):
+                    self.run(body)
+                self.run(else_body)
+                return
+            m2 = re.match(
+                r"^while\(\s*val\.([a-zA-Z_]\w*)\(\s*\)\s*(\[\[.*?\]\])\s*\((.*)\)\s*\)$",
+                s,
+                re.DOTALL,
+            )
+            if m2:
+                k, cexpr, body = m2.groups()
+                while self.cond(self.vars.get(k, ""), cexpr):
+                    self.run(body)
+                return
+
+        # 8. for case [[ ... ]] val.x( ... ) or else( ... )
+        if s.startswith("for case"):
+            m = re.match(
+                r"^for\s+case\s+(\[\[.*?\]\])\s*val\.([a-zA-Z_]\w*)\((.*)\)\s*or\s+else\((.*)\)$",
+                s,
+                re.DOTALL,
+            )
+            if m:
+                cexpr, k, if_body, else_body = m.groups()
+                self.run(if_body if self.cond(self.vars.get(k, ""), cexpr) else else_body)
+                return
 
 def main():
-    if len(sys.argv) >= 3 and sys.argv[1] == "-i":
-        code, args = sys.argv[2], sys.argv[3:]
-    elif len(sys.argv) >= 2 and sys.argv[1] != "-i":
-        with open(sys.argv[1], encoding="utf-8") as f:
-            code = f.read()
-        args = sys.argv[2:]
-    else:
-        sys.exit("Usage: elipsie <file> [args...] | elipsie -i <code> [args...]")
-    ElipsiE(args).run(strip_comments(code))
+    if len(sys.argv) < 2:
+        print("Usage: elipsie <script> [args...] | -i '<code>' | install <pkg> | deinst <pkg> | list")
+        sys.exit(1)
+
+    cmd = sys.argv[1]
+
+    if cmd == "install" and len(sys.argv) >= 3:
+        install_pkg(sys.argv[2])
+        return
+    if cmd == "deinst" and len(sys.argv) >= 3:
+        deinst_pkg(sys.argv[2])
+        return
+    if cmd == "list":
+        list_pkgs()
+        return
+
+    if cmd == "-i":
+        code = sys.argv[2] if len(sys.argv) >= 3 else ""
+        ElipsiE(sys.argv[3:]).run(code)
+        return
+
+    with open(cmd, "r", encoding="utf-8") as f:
+        src = f.read()
+    if src.startswith("#!"):
+        src = src.split("\n", 1)[1] if "\n" in src else ""
+    ElipsiE(sys.argv[2:]).run(src)
 
 if __name__ == "__main__":
     main()
-
