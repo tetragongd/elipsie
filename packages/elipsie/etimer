@@ -1,0 +1,22 @@
+#!/usr/bin/env elipsie
+
+/* etimer - Terminal countdown timer in ElipsiE */
+
+block.info(
+    val.sec(val.arg1)
+)
+
+for case [[ == '' ]] val.sec(
+    pr('Usage: etimer <seconds>')
+) or else(
+    pr('Timer started...')
+    while( val.sec(
+    ) [[ > 0 ]] (
+        pr(val.sec)
+        exec.cmd('sleep 1')
+        -1 val.sec
+    ) or else (
+        pr('TIME IS UP!')
+        exec.cmd('printf "\a"')
+    ) )
+)
