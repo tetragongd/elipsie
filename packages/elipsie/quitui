@@ -1,0 +1,31 @@
+#!/usr/bin/env elipsie
+
+block.info(
+    val.running(1)
+)
+
+curses.start()
+
+while( val.running(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '  Select quit to quit')
+    curses.bar(3, '  [ Quit ]')
+    curses.cursor(3, 4)
+    curses.refresh()
+
+    curses.key()
+
+    for case [[ == 'ENTER' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
