@@ -8,7 +8,7 @@ _cwd = os.getcwd()
 _items = []
 _sel = 0
 _offset = 0
-_status = "Up/Down: Move | Enter: Open | Backspace: Up | n: New | d: Del | q: Quit"
+_status = "Enter: Open | Backspace: Up | n: File | m: Dir | r: Ren | x: +x | d: Del | q: Quit"
 
 def _refresh_list():
     global _items, _sel, _offset
