@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -u
+
+URL="https://raw.githubusercontent.com/tetragongd/elipsie/main/elipsie/interpreter.py"
+TARGET="/usr/local/bin/elipsie"
+BACKUP="/tmp/elipsie.bak"
+
+echo "Moving old interpreter to $BACKUP..."
+mv "$TARGET" "$BACKUP"
+
+echo "Downloading latest ElipsiE interpreter to $TARGET..."
+if curl -fsSL "$URL" -o "$TARGET" && chmod +x "$TARGET" && "$TARGET" -i "pr('Verify OK')" >/dev/null 2>&1; then
+    rm -f "$BACKUP"
+    echo "ElipsiE updated successfully -> $TARGET! Backup removed."
+else
+    echo "Update or verification failed! Restoring $BACKUP -> $TARGET..." >&2
+    mv -f "$BACKUP" "$TARGET"
+    exit 1
+fi
