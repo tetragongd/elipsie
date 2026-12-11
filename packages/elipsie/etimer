@@ -2,17 +2,13 @@
 
 /* etimer - Terminal countdown timer in ElipsiE */
 
-block.info(
-    val.sec(val.arg1)
-)
-
-for case [[ == '' ]] val.sec(
+for case [[ == '' ]] val.arg1(
     pr('Usage: etimer <seconds>')
 ) or else(
     pr('Timer started...')
-    while( val.sec(
+    while( val.arg1(
     ) [[ > 0 ]] (
-        pr(val.sec)
+        pr(val.arg1)
         exec.cmd('sleep 1')
         -1 val.sec
     ) or else (
