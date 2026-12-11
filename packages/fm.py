@@ -151,6 +151,16 @@ def tick_fm(interp, stmt):
                     _status = f"Error: {e}"
     elif ch in (ord("q"), 24):
         interp.vars["running"] = 0
+    elif ch == ord("m"):
+        name = _prompt("New folder name: ")
+        if name:
+            try:
+                os.makedirs(os.path.join(_cwd, name), exist_ok=True)
+                _refresh_list()
+                _status = f"Created dir {name}/"
+            except Exception as e:
+                _status = f"Error: {e}"
+
 
 def register(interp):
     interp.extensions["fm.start("] = start_fm
