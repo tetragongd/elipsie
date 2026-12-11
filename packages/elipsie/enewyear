@@ -1,0 +1,115 @@
+#!/usr/bin/env elipsie
+
+/* enewyear - Dynamic New Year Countdown & Fireworks in ElipsiE */
+
+block.info(
+    val.cur(val.arg1)
+    val.running(1)
+    val.frame(4)
+)
+
+for case [[ == '' ]] val.cur(
+    block.info(
+        val.cur(2026)
+    )
+) or else(
+)
+
+block.info(
+    val.nxt(val.cur)
+)
++1 val.nxt
+
+curses.start()
+
+curses.clear()
+curses.bar(0, '   COUNTING DOWN TO NEW YEAR...   ')
+curses.draw(6, 26, val.cur)
+curses.draw(8, 26, '[  3  ]')
+curses.refresh()
+exec.cmd('sleep 1')
+
+curses.clear()
+curses.bar(0, '   COUNTING DOWN TO NEW YEAR...   ')
+curses.draw(6, 26, val.cur)
+curses.draw(8, 26, '[  2  ]')
+curses.refresh()
+exec.cmd('sleep 1')
+
+curses.clear()
+curses.bar(0, '   COUNTING DOWN TO NEW YEAR...   ')
+curses.draw(6, 26, val.cur)
+curses.draw(8, 26, '[  1  ]')
+curses.refresh()
+exec.cmd('sleep 1')
+
+curses.timeout(250)
+
+while( val.running(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   * . *   HAPPY NEW YEAR! (ElipsiE U+2026)   * . *   ')
+
+    for case [[ == 1 ]] val.frame(
+        curses.draw(4, 14, '      .  *  .      ')
+        curses.draw(5, 14, '   *   \\ | /   *   ')
+        curses.draw(6, 14, '  . -- ( * ) -- .  ')
+        curses.draw(7, 14, '   *   / | \\   *   ')
+        curses.draw(8, 14, '      .  *  .      ')
+        block.info(
+            val.frame(4)
+        )
+    ) or else(
+    )
+
+    for case [[ == 2 ]] val.frame(
+        curses.draw(3, 38, '      *  .  *      ')
+        curses.draw(4, 38, '   .   \\ | /   .   ')
+        curses.draw(5, 38, '  * -- ( + ) -- *  ')
+        curses.draw(6, 38, '   .   / | \\   .   ')
+        curses.draw(7, 38, '      *  .  *      ')
+        -1 val.frame
+    ) or else(
+    )
+
+    for case [[ == 3 ]] val.frame(
+        curses.draw(5, 8, '      .  *  .      ')
+        curses.draw(6, 8, '   *   \\ | /   *   ')
+        curses.draw(7, 8, '  . -- ( * ) -- .  ')
+        curses.draw(8, 8, '   *   / | \\   *   ')
+        curses.draw(9, 8, '      .  *  .      ')
+        -1 val.frame
+    ) or else(
+    )
+
+    for case [[ == 4 ]] val.frame(
+        curses.draw(4, 46, '      *  .  *      ')
+        curses.draw(5, 46, '   .   \\ | /   .   ')
+        curses.draw(6, 46, '  * -- ( + ) -- *  ')
+        curses.draw(7, 46, '   .   / | \\   .   ')
+        curses.draw(8, 46, '      *  .  *      ')
+        -1 val.frame
+    ) or else(
+    )
+
+    curses.draw(11, 22, val.cur)
+    curses.draw(11, 27, '->')
+    curses.draw(11, 30, val.nxt)
+
+    curses.bar(15, '   Press Q or Ctrl+X to exit   ')
+    curses.refresh()
+
+    curses.key()
+    for case [[ == 'q' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+) or else (
+    curses.stop()
+    pr('Happy New Year:')
+    pr(val.nxt)
+) )
