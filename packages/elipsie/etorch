@@ -1,0 +1,300 @@
+#!/usr/bin/env elipsie
+
+/* etorch - Pure ElipsiE Torch Fog-of-War Dungeon Crawler (3 Floors, 100 Torch) */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.floor(1)
+    val.hp(3)
+    val.torch(100)
+    val.px(5)
+    val.py(4)
+    val.ox(14)
+    val.oy(11)
+    val.oil('*')
+    val.kx(29)
+    val.ky(4)
+    val.keystr('K')
+    val.haskey(0)
+    val.sx(30)
+    val.sy(12)
+    val.mx(20)
+    val.my(8)
+    val.mdir(1)
+    val.moved(0)
+    val.blocked(0)
+    val.vis(0)
+    val.rx_end(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   etorch (Fog of War) | WASD/Arrows | * = Torch Oil | K = Key | > = Exit   ')
+
+    curses.draw(2,  2, '+--------------------------------+')
+    curses.draw(3,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(4,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(5,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(6,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(7,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(8,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(9,  2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(10, 2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(11, 2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(12, 2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(13, 2, '|::::::::::::::::::::::::::::::::|')
+    curses.draw(14, 2, '+--------------------------------+')
+
+    block.info(
+        val.ly1(val.py)
+        val.ly2(val.py)
+        val.lx1(val.px)
+        val.lx2(val.px)
+    )
+    -1 val.ly1
+    +1 val.ly2
+    -2 val.lx1
+    -2 val.lx2
+
+    block.info( val.rx_end(val.lx1) )
+    +4 val.rx_end
+
+    for case [[ > 2 ]] val.ly1(
+        curses.draw(val.ly1, val.lx1, '     ')
+    ) or else(
+    )
+    curses.draw(val.py, val.lx1, '     ')
+    for case [[ < 14 ]] val.ly2(
+        curses.draw(val.ly2, val.lx2, '     ')
+    ) or else(
+    )
+
+    block.info( val.vis(0) )
+    for case [[ >= val.lx1 ]] val.ox( +1 val.vis ) or else( )
+    for case [[ <= val.rx_end ]] val.ox( +1 val.vis ) or else( )
+    for case [[ >= val.ly1 ]] val.oy( +1 val.vis ) or else( )
+    for case [[ <= val.ly2 ]] val.oy( +1 val.vis ) or else( )
+    for case [[ == 4 ]] val.vis(
+        curses.draw(val.oy, val.ox, val.oil)
+    ) or else(
+    )
+
+    block.info( val.vis(0) )
+    for case [[ >= val.lx1 ]] val.kx( +1 val.vis ) or else( )
+    for case [[ <= val.rx_end ]] val.kx( +1 val.vis ) or else( )
+    for case [[ >= val.ly1 ]] val.ky( +1 val.vis ) or else( )
+    for case [[ <= val.ly2 ]] val.ky( +1 val.vis ) or else( )
+    for case [[ == 4 ]] val.vis(
+        curses.draw(val.ky, val.kx, val.keystr)
+    ) or else(
+    )
+
+    block.info( val.vis(0) )
+    for case [[ >= val.lx1 ]] val.sx( +1 val.vis ) or else( )
+    for case [[ <= val.rx_end ]] val.sx( +1 val.vis ) or else( )
+    for case [[ >= val.ly1 ]] val.sy( +1 val.vis ) or else( )
+    for case [[ <= val.ly2 ]] val.sy( +1 val.vis ) or else( )
+    for case [[ == 4 ]] val.vis(
+        curses.draw(val.sy, val.sx, '>')
+    ) or else(
+    )
+
+    block.info( val.vis(0) )
+    for case [[ >= val.lx1 ]] val.mx( +1 val.vis ) or else( )
+    for case [[ <= val.rx_end ]] val.mx( +1 val.vis ) or else( )
+    for case [[ >= val.ly1 ]] val.my( +1 val.vis ) or else( )
+    for case [[ <= val.ly2 ]] val.my( +1 val.vis ) or else( )
+    for case [[ == 4 ]] val.vis(
+        curses.draw(val.my, val.mx, 'M')
+    ) or else(
+    )
+
+    curses.draw(val.py, val.px, '@')
+
+    curses.draw(16, 2, 'Floor:')
+    curses.draw(16, 9, val.floor)
+    curses.draw(16, 13, '/ 3   Torch:')
+    curses.draw(16, 26, val.torch)
+    curses.draw(16, 31, 'Key:')
+    curses.draw(16, 36, val.haskey)
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.nx(val.px)
+        val.ny(val.py)
+        val.moved(0)
+        val.blocked(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'UP' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 's' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'a' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'LEFT' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'd' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'RIGHT' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ <= 4 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 33 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ <= 2 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 14 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+    block.info( val.canmove(0) )
+    for case [[ == 1 ]] val.moved( +1 val.canmove ) or else( )
+    for case [[ == 0 ]] val.blocked( +1 val.canmove ) or else( )
+    for case [[ == 2 ]] val.canmove(
+        block.info(
+            val.px(val.nx)
+            val.py(val.ny)
+        )
+        -1 val.torch
+        for case [[ == 1 ]] val.mdir(
+            +1 val.mx
+        ) or else(
+            -1 val.mx
+        )
+        for case [[ >= 31 ]] val.mx(
+            block.info( val.mdir(-1) )
+        ) or else(
+        )
+        for case [[ <= 6 ]] val.mx(
+            block.info( val.mdir(1) )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    block.info( val.chk(0) )
+    for case [[ == val.ox ]] val.px( +1 val.chk ) or else( )
+    for case [[ == val.oy ]] val.py( +1 val.chk ) or else( )
+    for case [[ == '*' ]] val.oil( +1 val.chk ) or else( )
+    for case [[ == 3 ]] val.chk(
+        +15 val.torch
+        block.info( val.oil(' ') )
+    ) or else( )
+
+    block.info( val.chk(0) )
+    for case [[ == val.kx ]] val.px( +1 val.chk ) or else( )
+    for case [[ == val.ky ]] val.py( +1 val.chk ) or else( )
+    for case [[ == 'K' ]] val.keystr( +1 val.chk ) or else( )
+    for case [[ == 3 ]] val.chk(
+        block.info(
+            val.haskey(1)
+            val.keystr(' ')
+        )
+    ) or else( )
+
+    block.info( val.exit(0) )
+    for case [[ == val.sx ]] val.px( +1 val.exit ) or else( )
+    for case [[ == val.sy ]] val.py( +1 val.exit ) or else( )
+    for case [[ == 1 ]] val.haskey( +1 val.exit ) or else( )
+    for case [[ == 3 ]] val.exit(
+        +1 val.floor
+        block.info(
+            val.px(5)
+            val.py(4)
+            val.haskey(0)
+            val.keystr('K')
+            val.oil('*')
+            val.torch(100)
+        )
+        for case [[ == 2 ]] val.floor(
+            block.info(
+                val.ox(28)
+                val.oy(4)
+                val.kx(6)
+                val.ky(12)
+                val.sx(30)
+                val.sy(12)
+                val.my(6)
+            )
+        ) or else(
+        )
+        for case [[ == 3 ]] val.floor(
+            block.info(
+                val.ox(18)
+                val.oy(7)
+                val.kx(30)
+                val.ky(4)
+                val.sx(6)
+                val.sy(12)
+                val.my(10)
+            )
+        ) or else(
+        )
+        for case [[ > 3 ]] val.floor(
+            block.info(
+                val.won(1)
+                val.alive(0)
+            )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    block.info( val.hit(0) )
+    for case [[ == val.mx ]] val.px( +1 val.hit ) or else( )
+    for case [[ == val.my ]] val.py( +1 val.hit ) or else( )
+    for case [[ == 2 ]] val.hit( -1 val.alive ) or else( )
+
+    for case [[ <= 0 ]] val.torch(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+for case [[ == 1 ]] val.won(
+    pr('You win! Escaped the Dark Dungeon!')
+) or else(
+    pr('LOST IN THE DARK! Reached Floor:')
+    pr(val.floor)
+)

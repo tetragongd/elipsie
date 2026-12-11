@@ -1,0 +1,271 @@
+#!/usr/bin/env elipsie
+
+/* etrap - Pure ElipsiE Spike-Trap & Warp-Portal Dungeon Crawler (3 Floors) */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.floor(1)
+    val.hp(3)
+    val.px(4)
+    val.py(4)
+    val.p1x(12)
+    val.p1y(12)
+    val.p2x(26)
+    val.p2y(4)
+    val.rx(31)
+    val.ry(12)
+    val.relic('&')
+    val.has_relic(0)
+    val.sx(20)
+    val.sy(8)
+    val.spikestate(0)
+    val.spikechar('.')
+    val.moved(0)
+    val.blocked(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   etrap (Trap & Portal Dungeon) | WASD/Arrows | () = Warp | ^ = Spike | & = Relic   ')
+
+    curses.draw(2,  2, '+--------------------------------+')
+    curses.draw(3,  2, '|                #               |')
+    curses.draw(4,  2, '|                #               |')
+    curses.draw(5,  2, '|                #               |')
+    curses.draw(6,  2, '|                #               |')
+    curses.draw(7,  2, '|                #               |')
+    curses.draw(8,  2, '|                #               |')
+    curses.draw(9,  2, '|                #               |')
+    curses.draw(10, 2, '|                #               |')
+    curses.draw(11, 2, '|                #               |')
+    curses.draw(12, 2, '|                #               |')
+    curses.draw(13, 2, '|                #               |')
+    curses.draw(14, 2, '+--------------------------------+')
+
+    curses.draw(6, 7, val.spikechar)
+    curses.draw(7, 8, val.spikechar)
+    curses.draw(8, 9, val.spikechar)
+    curses.draw(9, 10, val.spikechar)
+    curses.draw(10, 11, val.spikechar)
+
+    curses.draw(6, 25, val.spikechar)
+    curses.draw(7, 26, val.spikechar)
+    curses.draw(8, 27, val.spikechar)
+    curses.draw(9, 28, val.spikechar)
+    curses.draw(10, 29, val.spikechar)
+
+    curses.draw(val.p1y, val.p1x, '()')
+    curses.draw(val.p2y, val.p2x, '()')
+
+    curses.draw(val.ry, val.rx, val.relic)
+    curses.draw(val.sy, val.sx, '>')
+    curses.draw(val.py, val.px, '@')
+
+    curses.draw(16, 2, 'Floor:')
+    curses.draw(16, 9, val.floor)
+    curses.draw(16, 13, '/ 3   HP:')
+    curses.draw(16, 23, val.hp)
+    curses.draw(16, 27, 'Relic:')
+    curses.draw(16, 34, val.has_relic)
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.nx(val.px)
+        val.ny(val.py)
+        val.moved(0)
+        val.blocked(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'UP' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 's' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'a' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'LEFT' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'd' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'RIGHT' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ <= 2 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 35 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ <= 2 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 14 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+    for case [[ == 19 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+
+    block.info( val.canmove(0) )
+    for case [[ == 1 ]] val.moved( +1 val.canmove ) or else( )
+    for case [[ == 0 ]] val.blocked( +1 val.canmove ) or else( )
+    for case [[ == 2 ]] val.canmove(
+        block.info(
+            val.px(val.nx)
+            val.py(val.ny)
+        )
+        +1 val.spikestate
+        for case [[ > 1 ]] val.spikestate(
+            block.info( val.spikestate(0) )
+        ) or else(
+        )
+        for case [[ == 1 ]] val.spikestate(
+            block.info( val.spikechar('^') )
+        ) or else(
+            block.info( val.spikechar('.') )
+        )
+    ) or else(
+    )
+    block.info( val.warp(0) )
+    for case [[ == 1 ]] val.moved( +1 val.warp ) or else( )
+    for case [[ == val.p1y ]] val.py( +1 val.warp ) or else( )
+    for case [[ >= val.p1x ]] val.px( +1 val.warp ) or else( )
+    for case [[ <= 13 ]] val.px( +1 val.warp ) or else( )
+    for case [[ == 4 ]] val.warp(
+        block.info(
+            val.px(29)
+            val.py(val.p2y)
+        )
+    ) or else(
+    )
+
+    block.info( val.warp(0) )
+    for case [[ == 1 ]] val.moved( +1 val.warp ) or else( )
+    for case [[ == val.p2y ]] val.py( +1 val.warp ) or else( )
+    for case [[ >= val.p2x ]] val.px( +1 val.warp ) or else( )
+    for case [[ <= 27 ]] val.px( +1 val.warp ) or else( )
+    for case [[ == 4 ]] val.warp(
+        block.info(
+            val.px(10)
+            val.py(val.p1y)
+        )
+    ) or else(
+    )
+
+    for case [[ == '^' ]] val.spikechar(
+        for case [[ == 6 ]] val.py(
+            for case [[ == 7 ]] val.px( -1 val.hp ) or else( )
+            for case [[ == 25 ]] val.px( -1 val.hp ) or else( )
+        ) or else(
+        )
+        for case [[ == 8 ]] val.py(
+            for case [[ == 9 ]] val.px( -1 val.hp ) or else( )
+            for case [[ == 27 ]] val.px( -1 val.hp ) or else( )
+        ) or else(
+        )
+        for case [[ == 10 ]] val.py(
+            for case [[ == 11 ]] val.px( -1 val.hp ) or else( )
+            for case [[ == 29 ]] val.px( -1 val.hp ) or else( )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    block.info( val.chk(0) )
+    for case [[ == val.rx ]] val.px( +1 val.chk ) or else( )
+    for case [[ == val.ry ]] val.py( +1 val.chk ) or else( )
+    for case [[ == '&' ]] val.relic( +1 val.chk ) or else( )
+    for case [[ == 3 ]] val.chk(
+        block.info(
+            val.has_relic(1)
+            val.relic(' ')
+        )
+    ) or else(
+    )
+
+    block.info( val.exit(0) )
+    for case [[ == val.sx ]] val.px( +1 val.exit ) or else( )
+    for case [[ == val.sy ]] val.py( +1 val.exit ) or else( )
+    for case [[ == 1 ]] val.has_relic( +1 val.exit ) or else( )
+    for case [[ == 3 ]] val.exit(
+        +1 val.floor
+        block.info(
+            val.px(4)
+            val.py(4)
+            val.has_relic(0)
+            val.relic('&')
+        )
+        for case [[ == 2 ]] val.floor(
+            block.info(
+                val.rx(31)
+                val.ry(3)
+                val.sx(22)
+                val.sy(13)
+            )
+        ) or else(
+        )
+        for case [[ == 3 ]] val.floor(
+            block.info(
+                val.rx(22)
+                val.ry(4)
+                val.sx(32)
+                val.sy(13)
+            )
+        ) or else(
+        )
+        for case [[ > 3 ]] val.floor(
+            block.info(
+                val.won(1)
+                val.alive(0)
+            )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    for case [[ <= 0 ]] val.hp(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+for case [[ == 1 ]] val.won(
+    pr('You win! Escaped all 3 trap floors!')
+) or else(
+    pr('IMPALED ON SPIKES! Reached Floor:')
+    pr(val.floor)
+)

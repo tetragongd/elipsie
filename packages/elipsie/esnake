@@ -1,0 +1,211 @@
+#!/usr/bin/env elipsie
+
+/* esnake - Pure ElipsiE Snake (Level up every 10 @, zero snake.py) */
+
+block.info(
+    val.alive(1)
+    val.score(0)
+    val.lvl_pts(0)
+    val.level(1)
+    val.x1(15)
+    val.y1(7)
+    val.x2(14)
+    val.y2(7)
+    val.x3(13)
+    val.y3(7)
+    val.x4(12)
+    val.y4(7)
+    val.fx(22)
+    val.fy(7)
+    val.ox1(10)
+    val.oy1(5)
+    val.ox2(20)
+    val.oy2(10)
+    val.moved(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   esnake (Pure ElipsiE) | WASD / Arrows | 10 @ = Level Up | Q: Quit   ')
+
+    curses.draw(2,  2, '+------------------------------+')
+    curses.draw(3,  2, '|                              |')
+    curses.draw(4,  2, '|                              |')
+    curses.draw(5,  2, '|                              |')
+    curses.draw(6,  2, '|                              |')
+    curses.draw(7,  2, '|                              |')
+    curses.draw(8,  2, '|                              |')
+    curses.draw(9,  2, '|                              |')
+    curses.draw(10, 2, '|                              |')
+    curses.draw(11, 2, '|                              |')
+    curses.draw(12, 2, '|                              |')
+    curses.draw(13, 2, '|                              |')
+    curses.draw(14, 2, '+------------------------------+')
+
+    curses.draw(val.oy1, val.ox1, '#')
+    curses.draw(val.oy2, val.ox2, '#')
+    curses.draw(val.fy, val.fx, '@')
+
+    curses.draw(val.y4, val.x4, 'o')
+    curses.draw(val.y3, val.x3, 'o')
+    curses.draw(val.y2, val.x2, 'o')
+    curses.draw(val.y1, val.x1, 'O')
+
+    curses.draw(16, 2, 'Score:')
+    curses.draw(16, 9, val.score)
+    curses.draw(16, 15, 'Level:')
+    curses.draw(16, 22, val.level)
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.nx(val.x1)
+        val.ny(val.y1)
+        val.moved(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'UP' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ == 's' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ == 'a' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'LEFT' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ == 'd' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'RIGHT' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ == 1 ]] val.moved(
+        block.info(
+            val.x4(val.x3)
+            val.y4(val.y3)
+            val.x3(val.x2)
+            val.y3(val.y2)
+            val.x2(val.x1)
+            val.y2(val.y1)
+            val.x1(val.nx)
+            val.y1(val.ny)
+        )
+    ) or else(
+    )
+
+    for case [[ <= 2 ]] val.x1(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ >= 33 ]] val.x1(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ <= 2 ]] val.y1(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ >= 14 ]] val.y1(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ == val.fx ]] val.x1(
+        for case [[ == val.fy ]] val.y1(
+            +1 val.score
+            +1 val.lvl_pts
+            +5 val.fx
+            +3 val.fy
+            for case [[ > 30 ]] val.fx(
+                block.info( val.fx(6) )
+            ) or else(
+            )
+            for case [[ > 12 ]] val.fy(
+                block.info( val.fy(4) )
+            ) or else(
+            )
+            for case [[ >= 10 ]] val.lvl_pts(
+                +1 val.level
+                +4 val.ox1
+                +2 val.oy2
+                for case [[ > 29 ]] val.ox1(
+                    block.info( val.ox1(7) )
+                ) or else(
+                )
+                for case [[ > 12 ]] val.oy2(
+                    block.info( val.oy2(5) )
+                ) or else(
+                )
+                block.info(
+                    val.lvl_pts(0)
+                )
+            ) or else(
+            )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    for case [[ == val.ox1 ]] val.x1(
+        for case [[ == val.oy1 ]] val.y1(
+            -1 val.alive
+        ) or else(
+        )
+    ) or else(
+    )
+
+    for case [[ == val.ox2 ]] val.x1(
+        for case [[ == val.oy2 ]] val.y1(
+            -1 val.alive
+        ) or else(
+        )
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+    pr('GAME OVER! Final Score & Level:')
+    pr(val.score)
+    pr(val.level)
+) )

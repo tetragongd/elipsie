@@ -1,0 +1,25 @@
+#!/usr/bin/env elipsie
+
+/* efetch - Minimal Gentoo system fetch in ElipsiE */
+
+pr('========================================')
+pr('  ElipsiE Fetch  |  Tetragon4D')
+pr('========================================')
+
+pr('[Time]')
+time.now()
+
+pr('[Host & Kernel]')
+exec.cmd('uname -nrm')
+
+pr('[OS]')
+exec.cmd('grep PRETTY_NAME /etc/os-release')
+
+pr('[Uptime]')
+exec.cmd('uptime -p')
+
+pr('[ElipsiE Packages]')
+exec.cmd('ls -1 ~/.elipsie/packages 2>/dev/null | sed "s/\\.py$//" | tr "\n" " "')
+
+pr('')
+pr('========================================')

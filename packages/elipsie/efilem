@@ -1,0 +1,13 @@
+#!/usr/bin/env elipsie
+
+/* efile - TUI Terminal File Manager in ElipsiE */
+
+fm.start()
+
+while( val.running(
+) [[ == 1 ]] (
+    fm.tick()
+) or else (
+    fm.stop()
+) )
+

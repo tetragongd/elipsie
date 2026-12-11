@@ -1,0 +1,244 @@
+#!/usr/bin/env elipsie
+
+/* ecore - Pure ElipsiE Dungeon Core Puzzle & Node Activation Game */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.level(1)
+    val.px(4)
+    val.py(4)
+    val.n1x(29)
+    val.n1y(4)
+    val.n1('o')
+    val.n2x(5)
+    val.n2y(12)
+    val.n2('o')
+    val.nodes(0)
+    val.barrier('===')
+    val.sx(18)
+    val.sy(6)
+    val.sdir(1)
+    val.moved(0)
+    val.blocked(0)
+    val.hit(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   ecore (Dungeon Core) | Activate Nodes (o -> O) -> Drop === -> Reach <*>   ')
+
+    curses.draw(2,  2, '+--------------------------------+')
+    curses.draw(3,  2, '|                                |')
+    curses.draw(4,  2, '|                                |')
+    curses.draw(5,  2, '|      ######         ######     |')
+    curses.draw(6,  2, '|      #                   #     |')
+    curses.draw(7,  2, '|      #     +-------+     #     |')
+    curses.draw(8,  2, '|            |  <*>  |           |')
+    curses.draw(9,  2, '|      #     +-------+     #     |')
+    curses.draw(10, 2, '|      #                   #     |')
+    curses.draw(11, 2, '|      ######         ######     |')
+    curses.draw(12, 2, '|                                |')
+    curses.draw(13, 2, '|                                |')
+    curses.draw(14, 2, '+--------------------------------+')
+
+    curses.draw(8, 13, val.barrier)
+    curses.draw(8, 22, val.barrier)
+
+    curses.draw(val.n1y, val.n1x, val.n1)
+    curses.draw(val.n2y, val.n2x, val.n2)
+
+    curses.draw(val.sy, val.sx, 'S')
+    curses.draw(val.py, val.px, '@')
+
+    curses.draw(16, 2, 'Floor:')
+    curses.draw(16, 9, val.level)
+    curses.draw(16, 13, '/ 3   Nodes:')
+    curses.draw(16, 26, val.nodes)
+    curses.draw(16, 29, '/ 2')
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.nx(val.px)
+        val.ny(val.py)
+        val.moved(0)
+        val.blocked(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'UP' ]] val.key(
+        -1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 's' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.ny
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'a' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'LEFT' ]] val.key(
+        -1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'd' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+    for case [[ == 'RIGHT' ]] val.key(
+        +1 val.nx
+        block.info( val.moved(1) )
+    ) or else(
+    )
+
+    for case [[ <= 2 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 35 ]] val.nx( block.info( val.blocked(1) ) ) or else( )
+    for case [[ <= 2 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+    for case [[ >= 14 ]] val.ny( block.info( val.blocked(1) ) ) or else( )
+
+    block.info( val.chk(0) )
+    for case [[ == '===' ]] val.barrier( +1 val.chk ) or else( )
+    for case [[ == 8 ]] val.ny( +1 val.chk ) or else( )
+    for case [[ >= 13 ]] val.nx( +1 val.chk ) or else( )
+    for case [[ <= 24 ]] val.nx( +1 val.chk ) or else( )
+    for case [[ == 4 ]] val.chk(
+        block.info( val.blocked(1) )
+    ) or else( )
+
+    block.info( val.canmove(0) )
+    for case [[ == 1 ]] val.moved( +1 val.canmove ) or else( )
+    for case [[ == 0 ]] val.blocked( +1 val.canmove ) or else( )
+    for case [[ == 2 ]] val.canmove(
+        block.info(
+            val.px(val.nx)
+            val.py(val.ny)
+        )
+    ) or else( )
+    for case [[ == 1 ]] val.moved(
+        for case [[ == 1 ]] val.sdir(
+            +1 val.sx
+        ) or else(
+            -1 val.sx
+        )
+        for case [[ >= 29 ]] val.sx(
+            block.info( val.sdir(-1) )
+        ) or else(
+        )
+        for case [[ <= 8 ]] val.sx(
+            block.info( val.sdir(1) )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    block.info( val.chk(0) )
+    for case [[ == val.n1x ]] val.px( +1 val.chk ) or else( )
+    for case [[ == val.n1y ]] val.py( +1 val.chk ) or else( )
+    for case [[ == 'o' ]] val.n1( +1 val.chk ) or else( )
+    for case [[ == 3 ]] val.chk(
+        +1 val.nodes
+        block.info( val.n1('O') )
+    ) or else( )
+
+    block.info( val.chk(0) )
+    for case [[ == val.n2x ]] val.px( +1 val.chk ) or else( )
+    for case [[ == val.n2y ]] val.py( +1 val.chk ) or else( )
+    for case [[ == 'o' ]] val.n2( +1 val.chk ) or else( )
+    for case [[ == 3 ]] val.chk(
+        +1 val.nodes
+        block.info( val.n2('O') )
+    ) or else( )
+
+    for case [[ >= 2 ]] val.nodes(
+        block.info( val.barrier('   ') )
+    ) or else(
+    )
+
+    block.info( val.core(0) )
+    for case [[ == '   ' ]] val.barrier( +1 val.core ) or else( )
+    for case [[ == 8 ]] val.py( +1 val.core ) or else( )
+    for case [[ >= 17 ]] val.px( +1 val.core ) or else( )
+    for case [[ <= 21 ]] val.px( +1 val.core ) or else( )
+    for case [[ == 4 ]] val.core(
+        +1 val.level
+        block.info(
+            val.px(4)
+            val.py(4)
+            val.nodes(0)
+            val.n1('o')
+            val.n2('o')
+            val.barrier('===')
+        )
+        for case [[ == 2 ]] val.level(
+            block.info(
+                val.n1x(30)
+                val.n1y(12)
+                val.n2x(18)
+                val.n2y(3)
+                val.sy(11)
+            )
+        ) or else(
+        )
+        for case [[ == 3 ]] val.level(
+            block.info(
+                val.n1x(18)
+                val.n1y(13)
+                val.n2x(29)
+                val.n2y(3)
+                val.sy(4)
+            )
+        ) or else(
+        )
+        for case [[ > 3 ]] val.level(
+            block.info(
+                val.won(1)
+                val.alive(0)
+            )
+        ) or else(
+        )
+    ) or else(
+    )
+
+    block.info( val.hit(0) )
+    for case [[ == val.sx ]] val.px( +1 val.hit ) or else( )
+    for case [[ == val.sy ]] val.py( +1 val.hit ) or else( )
+    for case [[ == 2 ]] val.hit( -1 val.alive ) or else( )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+for case [[ == 1 ]] val.won(
+    pr('You win! Dungeon Core claimed!')
+) or else(
+    pr('DEFEATED by Sentinel! Reached Floor:')
+    pr(val.level)
+)

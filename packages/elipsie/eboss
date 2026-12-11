@@ -1,0 +1,292 @@
+#!/usr/bin/env elipsie
+
+/* eboss - GD Hover-Ship Boss Fight (Rage Phase = 5 Fireballs) */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.hp(3)
+    val.boss_hp(100)
+    val.py(8)
+    val.ship('==>')
+    val.lx(0)
+    val.ly(0)
+    val.lactive(0)
+    val.f1x(56)
+    val.f1y(5)
+    val.f2x(64)
+    val.f2y(8)
+    val.f3x(68)
+    val.f3y(12)
+    val.f4x(52)
+    val.f4y(4)
+    val.f5x(60)
+    val.f5y(13)
+    val.hit(0)
+    val.shoot(0)
+    val.face('(  o.o  )')
+    val.mode('NORMAL')
+)
+
+curses.start()
+curses.timeout(70)
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   eboss | UP/DOWN: Move | SPACE: Shoot Laser | Q: Quit   ')
+
+    curses.draw(2,  2, '======================================================================')
+    curses.draw(15, 2, '======================================================================')
+
+    curses.draw(val.py, 7, val.ship)
+
+    for case [[ == 1 ]] val.lactive(
+        curses.draw(val.ly, val.lx, '-->')
+    ) or else(
+    )
+
+    for case [[ <= 50 ]] val.boss_hp(
+        block.info(
+            val.face('(  >.<  )')
+            val.mode('!!! RAGE MODE (5x FIREBALLS) !!!')
+        )
+    ) or else(
+    )
+
+    curses.draw(7, 61, ' /\\___/\\ ')
+    curses.draw(8, 61, val.face)
+    curses.draw(9, 61, ' \\_===_/ ')
+
+    curses.draw(val.f1y, val.f1x, '<==')
+    curses.draw(val.f2y, val.f2x, '<==')
+    curses.draw(val.f3y, val.f3x, '<==')
+
+    for case [[ <= 50 ]] val.boss_hp(
+        curses.draw(val.f4y, val.f4x, '<==')
+        curses.draw(val.f5y, val.f5x, '<==')
+    ) or else(
+    )
+
+    curses.draw(17, 2, 'Ship HP:')
+    curses.draw(17, 11, val.hp)
+    curses.draw(17, 18, 'Boss HP:')
+    curses.draw(17, 27, val.boss_hp)
+    curses.draw(17, 36, val.mode)
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.ship('==>')
+        val.shoot(0)
+    )
+
+    for case [[ == 'UP' ]] val.key(
+        -1 val.py
+        block.info( val.ship('/^>') )
+    ) or else(
+    )
+    for case [[ == 'w' ]] val.key(
+        -1 val.py
+        block.info( val.ship('/^>') )
+    ) or else(
+    )
+
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.py
+        block.info( val.ship('\\v>') )
+    ) or else(
+    )
+    for case [[ == 's' ]] val.key(
+        +1 val.py
+        block.info( val.ship('\\v>') )
+    ) or else(
+    )
+
+    for case [[ == ' ' ]] val.key(
+        +1 val.shoot
+    ) or else(
+    )
+    for case [[ == 0 ]] val.lactive(
+        +1 val.shoot
+    ) or else(
+    )
+    for case [[ == 2 ]] val.shoot(
+        block.info(
+            val.lactive(1)
+            val.lx(10)
+            val.ly(val.py)
+        )
+    ) or else(
+    )
+
+    for case [[ < 3 ]] val.py(
+        block.info(
+            val.py(3)
+            val.ship('==>')
+        )
+    ) or else(
+    )
+    for case [[ > 14 ]] val.py(
+        block.info(
+            val.py(14)
+            val.ship('==>')
+        )
+    ) or else(
+    )
+    for case [[ == 1 ]] val.lactive(
+        +2 val.lx
+    ) or else(
+    )
+
+    block.info( val.hit(0) )
+    for case [[ == 1 ]] val.lactive( +1 val.hit ) or else( )
+    for case [[ >= 60 ]] val.lx( +1 val.hit ) or else( )
+    for case [[ >= 7 ]] val.ly( +1 val.hit ) or else( )
+    for case [[ <= 9 ]] val.ly( +1 val.hit ) or else( )
+    for case [[ == 4 ]] val.hit(
+        -10 val.boss_hp
+        block.info(
+            val.lactive(0)
+            val.lx(0)
+        )
+    ) or else(
+    )
+
+    for case [[ >= 69 ]] val.lx(
+        block.info(
+            val.lactive(0)
+            val.lx(0)
+        )
+    ) or else(
+    )
+
+    -1 val.f1x
+    -1 val.f2x
+    -1 val.f3x
+
+    for case [[ <= 3 ]] val.f1x(
+        block.info(
+            val.f1x(59)
+            val.f1y(5)
+        )
+    ) or else(
+    )
+
+    for case [[ <= 3 ]] val.f2x(
+        block.info(
+            val.f2x(59)
+            val.f2y(val.py)
+        )
+    ) or else(
+    )
+
+    for case [[ <= 3 ]] val.f3x(
+        block.info(
+            val.f3x(59)
+            val.f3y(12)
+        )
+    ) or else(
+    )
+
+    for case [[ <= 50 ]] val.boss_hp(
+        -1 val.f4x
+        -1 val.f5x
+    ) or else(
+    )
+
+    for case [[ <= 3 ]] val.f4x(
+        block.info(
+            val.f4x(59)
+            val.f4y(3)
+        )
+    ) or else(
+    )
+
+    for case [[ <= 3 ]] val.f5x(
+        block.info(
+            val.f5x(59)
+            val.f5y(14)
+        )
+    ) or else(
+    )
+
+    block.info( val.hit(0) )
+    for case [[ <= 10 ]] val.f1x( +1 val.hit ) or else( )
+    for case [[ >= 6 ]] val.f1x( +1 val.hit ) or else( )
+    for case [[ == val.py ]] val.f1y( +1 val.hit ) or else( )
+    for case [[ == 3 ]] val.hit(
+        -1 val.hp
+        block.info( val.f1x(60) )
+    ) or else( )
+
+    block.info( val.hit(0) )
+    for case [[ <= 10 ]] val.f2x( +1 val.hit ) or else( )
+    for case [[ >= 6 ]] val.f2x( +1 val.hit ) or else( )
+    for case [[ == val.py ]] val.f2y( +1 val.hit ) or else( )
+    for case [[ == 3 ]] val.hit(
+        -1 val.hp
+        block.info( val.f2x(60) )
+    ) or else( )
+
+    block.info( val.hit(0) )
+    for case [[ <= 10 ]] val.f3x( +1 val.hit ) or else( )
+    for case [[ >= 6 ]] val.f3x( +1 val.hit ) or else( )
+    for case [[ == val.py ]] val.f3y( +1 val.hit ) or else( )
+    for case [[ == 3 ]] val.hit(
+        -1 val.hp
+        block.info( val.f3x(60) )
+    ) or else( )
+
+    block.info( val.hit(0) )
+    for case [[ <= 50 ]] val.boss_hp( +1 val.hit ) or else( )
+    for case [[ <= 10 ]] val.f4x( +1 val.hit ) or else( )
+    for case [[ >= 6 ]] val.f4x( +1 val.hit ) or else( )
+    for case [[ == val.py ]] val.f4y( +1 val.hit ) or else( )
+    for case [[ == 4 ]] val.hit(
+        -1 val.hp
+        block.info( val.f4x(60) )
+    ) or else( )
+
+    block.info( val.hit(0) )
+    for case [[ <= 50 ]] val.boss_hp( +1 val.hit ) or else( )
+    for case [[ <= 10 ]] val.f5x( +1 val.hit ) or else( )
+    for case [[ >= 6 ]] val.f5x( +1 val.hit ) or else( )
+    for case [[ == val.py ]] val.f5y( +1 val.hit ) or else( )
+    for case [[ == 4 ]] val.hit(
+        -1 val.hp
+        block.info( val.f5x(60) )
+    ) or else( )
+
+    for case [[ <= 0 ]] val.hp(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ <= 0 ]] val.boss_hp(
+        block.info(
+            val.won(1)
+            val.alive(0)
+        )
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+for case [[ == 1 ]] val.won(
+    pr('You win! Boss defeated!')
+) or else(
+    pr('CRASHED! Boss HP remaining:')
+    pr(val.boss_hp)
+)

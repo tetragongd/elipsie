@@ -1,0 +1,281 @@
+#!/usr/bin/env elipsie
+
+/* etalk - Pure ElipsiE In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.round(1)
+    val.vibe(50)
+    val.speaker('Silviric')
+    val.line('Yo Tetragon! What are we doing first at the hangout?')
+    val.optw('[W] Show off ElipsiE running on Gentoo Linux')
+    val.opta('[A] Start a speedcubing race with Megaminx & 7x7')
+    val.opts('[S] Order pizza & brainstorm Traded Versus Trapped')
+    val.optd('[D] Stare silently at the wall for 10 minutes')
+    val.reply('Waiting for your move...')
+    val.picked(0)
+    val.delta(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   etalk (The T3tr4g0ns Hangout) | Press W / A / S / D to Choose | Q: Quit   ')
+
+    curses.draw(2,  2, '+----------------------------------------------------------------------+')
+    curses.draw(3,  2, '|  SPEAKER:                                                            |')
+    curses.draw(4,  2, '|                                                                      |')
+    curses.draw(5,  2, '|                                                                      |')
+    curses.draw(6,  2, '+----------------------------------------------------------------------+')
+
+    curses.draw(3, 14, val.speaker)
+    curses.draw(4, 5, val.line)
+
+    curses.draw(8,  4, val.optw)
+    curses.draw(9,  4, val.opta)
+    curses.draw(10, 4, val.opts)
+    curses.draw(11, 4, val.optd)
+
+    curses.draw(13, 2, '+----------------------------------------------------------------------+')
+    curses.draw(14, 2, '|  LAST REACTION:                                                      |')
+    curses.draw(15, 2, '+----------------------------------------------------------------------+')
+    curses.draw(14, 20, val.reply)
+
+    curses.draw(17, 2, 'Round:')
+    curses.draw(17, 9, val.round)
+    curses.draw(17, 13, '/ 4     Squad Vibe:')
+    curses.draw(17, 33, val.vibe)
+    curses.draw(17, 37, '%')
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.picked(0)
+        val.delta(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(15)
+            val.reply('Silviric: W choice! Instant +15 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 'a' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(10)
+            val.reply('Exa: Solid pick! +10 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 's' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(10)
+            val.reply('Penta: Respect! +10 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 'd' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(-20)
+            val.reply('Nylviac: Bro why did you pick D?! -20 Vibe!')
+        )
+    ) or else(
+    )
+#!/usr/bin/env elipsie
+
+/* etalk - Pure ElipsiE In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.round(1)
+    val.vibe(50)
+    val.speaker('Silviric')
+    val.line('Yo Tetragon! What are we doing first at the hangout?')
+    val.optw('[W] Show off ElipsiE running on Gentoo Linux')
+    val.opta('[A] Start a speedcubing race with Megaminx & 7x7')
+    val.opts('[S] Order pizza & brainstorm Traded Versus Trapped')
+    val.optd('[D] Stare silently at the wall for 10 minutes')
+    val.reply('Waiting for your move...')
+    val.picked(0)
+    val.delta(0)
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.clear()
+    curses.bar(0, '   etalk (The T3tr4g0ns Hangout) | Press W / A / S / D to Choose | Q: Quit   ')
+
+    curses.draw(2,  2, '+----------------------------------------------------------------------+')
+    curses.draw(3,  2, '|  SPEAKER:                                                            |')
+    curses.draw(4,  2, '|                                                                      |')
+    curses.draw(5,  2, '|                                                                      |')
+    curses.draw(6,  2, '+----------------------------------------------------------------------+')
+
+    curses.draw(3, 14, val.speaker)
+    curses.draw(4, 5, val.line)
+
+    curses.draw(8,  4, val.optw)
+    curses.draw(9,  4, val.opta)
+    curses.draw(10, 4, val.opts)
+    curses.draw(11, 4, val.optd)
+
+    curses.draw(13, 2, '+----------------------------------------------------------------------+')
+    curses.draw(14, 2, '|  LAST REACTION:                                                      |')
+    curses.draw(15, 2, '+----------------------------------------------------------------------+')
+    curses.draw(14, 20, val.reply)
+
+    curses.draw(17, 2, 'Round:')
+    curses.draw(17, 9, val.round)
+    curses.draw(17, 13, '/ 4     Squad Vibe:')
+    curses.draw(17, 33, val.vibe)
+    curses.draw(17, 37, '%')
+    curses.refresh()
+
+    curses.key()
+
+    block.info(
+        val.picked(0)
+        val.delta(0)
+    )
+
+    for case [[ == 'w' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(15)
+            val.reply('Silviric: W choice! Instant +15 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 'a' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(10)
+            val.reply('Exa: Solid pick! +10 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 's' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(10)
+            val.reply('Penta: Respect! +10 Vibe!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 'd' ]] val.key(
+        block.info(
+            val.picked(1)
+            val.delta(-20)
+            val.reply('Nylviac: Bro why did you pick D?! -20 Vibe!')
+        )
+    ) or else(
+    )
+    for case [[ == 1 ]] val.picked(
+        for case [[ == 15 ]] val.delta(
+            +15 val.vibe
+        ) or else(
+        )
+        for case [[ == 10 ]] val.delta(
+            +10 val.vibe
+        ) or else(
+        )
+        for case [[ == -20 ]] val.delta(
+            -20 val.vibe
+        ) or else(
+        )
+        +1 val.round
+    ) or else(
+    )
+
+    for case [[ > 100 ]] val.vibe(
+        block.info( val.vibe(100) )
+    ) or else(
+    )
+
+    for case [[ == 2 ]] val.round(
+        block.info(
+            val.speaker('Exa')
+            val.line('Wait—the lights just flickered! Blackout game or keep coding?')
+            val.optw('[W] Keep coding ElipsiE on 100% laptop battery in the dark')
+            val.opta('[A] Tell spooky bunker stories around the laptop glow')
+            val.opts('[S] Break out the flashlights and play hide-and-seek')
+            val.optd('[D] Panic and unplug the router manually')
+        )
+    ) or else(
+    )
+
+    for case [[ == 3 ]] val.round(
+        block.info(
+            val.speaker('Penta')
+            val.line('Okay, what is WASD short for in Linux class?')
+            val.optw('[W] Was Daemon!')
+            val.opta('[A] Write And Save Data!')
+            val.opts('[S] Windowed App System Driver!')
+            val.optd('[D] Windows Always Starts Down!')
+        )
+    ) or else(
+    )
+
+    for case [[ == 4 ]] val.round(
+        block.info(
+            val.speaker('Nylviac')
+            val.line('Final question before we wrap up—what are we naming the squad?')
+            val.optw('[W] The T3tr4g0ns!')
+            val.opta('[A] The Gentoo Gang!')
+            val.opts('[S] The Seaweed Traders!')
+            val.optd('[D] Untitled Folder (1)')
+        )
+    ) or else(
+    )
+
+    for case [[ <= 0 ]] val.vibe(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ > 4 ]] val.round(
+        block.info(
+            val.won(1)
+            val.alive(0)
+        )
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+for case [[ == 1 ]] val.won(
+    pr('You win! Squad Vibe maxed out at:')
+    pr(val.vibe)
+) or else(
+    pr('HANGOUT ENDED! Final Vibe:')
+    pr(val.vibe)
+)
+

@@ -1,0 +1,12 @@
+#!/usr/bin/env elipsie
+
+/* elintet - LinTet ported to ElipsiE using cursescmd */
+
+cursescmd.start()
+
+while( val.running(
+) [[ == 1 ]] (
+    cursescmd.tick()
+) or else (
+    cursescmd.stop()
+) )
