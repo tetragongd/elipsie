@@ -14,7 +14,7 @@ A minimal, extensionless scripting language and single-file package manager by *
 
 ## Quick Install
 
-1. Open GitHub and go to the **`tetragongd/elipsie`** repository (`https://github.com`).
+1. Open GitHub and go to the **`tetragongd/elipsie`** repository (`https://github.com/tetragongd/elipsie`).
 2. Download **`interpreter.py`**.
 3. Move **`interpreter.py`** into any folder on your **`PATH`**:
    * **Linux / macOS:**
