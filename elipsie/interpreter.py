@@ -9,7 +9,7 @@ import importlib.util
 PKG_DIR = "/etc/elipsie/packages"
 BIN_DIR = "/usr/local/bin"
 REPO_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages"
-ELIPSIE_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/packages/elipsie"
+ELIPSIE_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages/elipsie"
 
 OPS = {
     "==": operator.eq,
