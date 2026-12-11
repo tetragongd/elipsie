@@ -1,9 +1,28 @@
 import os
+import sys
 import shlex
 import subprocess
 
+def _split_args(inner):
+    parts, buf, quote = [], [], None
+    for ch in inner:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            buf.append(ch)
+        elif ch == ",":
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        parts.append("".join(buf).strip())
+    return [p for p in parts if p]
+
 def run_file(interp, stmt):
-    # Usage: exec.file(val.arg1) or exec.file('/script/hello arg1 arg2')
     inner = stmt[len("exec.file("):-1].strip()
     raw = str(interp.val(inner)).strip()
     if not raw:
@@ -36,34 +55,35 @@ def run_file(interp, stmt):
         interp.emit(output)
 
 def run_cmd(interp, stmt):
-    # Usage: exec.cmd('ls -la /script') or exec.cmd('curl -fsSL https://wttr.in', val.arg1)
     inner = stmt[len("exec.cmd("):-1].strip()
     if not inner:
-        interp.emit("Usage: exec.cmd(<command> [, arg])")
+        interp.emit("Usage: exec.cmd(<command> [, arg1, arg2, ...])")
         return
 
-    if "," in inner:
-        base, extra = inner.split(",", 1)
-        command = str(interp.val(base)).strip() + " " + str(interp.val(extra)).strip()
+    parts = _split_args(inner)
+    base = str(interp.val(parts[0])).strip()
+    if len(parts) > 1:
+        extras = " ".join(shlex.quote(str(interp.val(p)).strip()) for p in parts[1:])
+        command = f"{base} {extras}"
     else:
-        command = str(interp.val(inner)).strip()
+        command = base
 
-    res = subprocess.run(command, shell=True, capture_output=True, text=True)
+    in_stream = None if sys.stdin.isatty() else sys.stdin
+    res = subprocess.run(command, shell=True, stdin=in_stream, capture_output=True, text=True)
     interp.vars["exit_code"] = res.returncode
     output = (res.stdout + res.stderr).rstrip("\n")
     if output:
         interp.emit(output)
 
 def run_pipe(interp, stmt):
-    # Usage: exec.pipe('hello', 'sudo tee hello') or exec.pipe(val.msg, 'cat > out.txt')
     inner = stmt[len("exec.pipe("):-1].strip()
-    if "," not in inner:
+    parts = _split_args(inner)
+    if len(parts) < 2:
         interp.emit("Usage: exec.pipe(<input_text>, <command>)")
         return
 
-    data_expr, cmd_expr = inner.split(",", 1)
-    payload = str(interp.val(data_expr)) + "\n"
-    command = str(interp.val(cmd_expr)).strip()
+    payload = str(interp.val(parts[0])) + "\n"
+    command = str(interp.val(parts[1])).strip()
 
     res = subprocess.run(command, shell=True, input=payload, capture_output=True, text=True)
     interp.vars["exit_code"] = res.returncode
