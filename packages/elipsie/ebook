@@ -1,0 +1,23 @@
+#!/usr/bin/env elipsie
+
+/* ebook - Interactive ASCII Book Writer & Reader in ElipsiE */
+
+block.info(
+    val.file(val.arg1)
+)
+
+for case [[ == '' ]] val.file(
+    block.info(
+        val.file('mybook.book')
+    )
+) or else(
+)
+
+book.start(val.file)
+
+while( val.running(
+) [[ == 1 ]] (
+    book.tick()
+) or else (
+    book.stop()
+) )
