@@ -6,7 +6,7 @@ import operator
 import urllib.request
 import importlib.util
 
-PKG_DIR = os.path.expanduser("~/.elipsie/packages")
+PKG_DIR = "/etc/elipsie/packages"
 REPO_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages"
 
 OPS = {
@@ -50,20 +50,25 @@ def install_pkg(name):
     if not re.match(r"^[a-zA-Z0-9_-]+$", name):
         print(f"[elipsie] Invalid package name: {name}")
         return
-    os.makedirs(PKG_DIR, exist_ok=True)
-    url = f"{REPO_RAW}/{name}.py"
-    dest = os.path.join(PKG_DIR, f"{name}.py")
     try:
+        os.makedirs(PKG_DIR, exist_ok=True)
+        url = f"{REPO_RAW}/{name}.py"
+        dest = os.path.join(PKG_DIR, f"{name}.py")
         urllib.request.urlretrieve(url, dest)
         print(f"[elipsie] Installed '{name}' -> {dest}")
+    except PermissionError:
+        print(f"[elipsie] Permission denied. Try: sudo elipsie install {name}")
     except Exception as e:
         print(f"[elipsie] Failed to install '{name}': {e}")
 
 def deinst_pkg(name):
     dest = os.path.join(PKG_DIR, f"{name}.py")
     if os.path.exists(dest):
-        os.remove(dest)
-        print(f"[elipsie] Deinstalled '{name}'")
+        try:
+            os.remove(dest)
+            print(f"[elipsie] Deinstalled '{name}'")
+        except PermissionError:
+            print(f"[elipsie] Permission denied. Try: sudo elipsie deinst {name}")
     else:
         print(f"[elipsie] Package '{name}' is not installed.")
 
@@ -75,7 +80,7 @@ def list_pkgs():
     if not pkgs:
         print("[elipsie] No packages installed.")
     else:
-        print("[elipsie] Installed packages:")
+        print(f"[elipsie] Installed packages ({PKG_DIR}):")
         for p in pkgs:
             print(f"  - {p}")
 
