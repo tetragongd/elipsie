@@ -74,7 +74,7 @@ def tick_fm(interp, stmt):
 
     _scr.erase()
     _scr.attron(curses.A_REVERSE)
-    _scr.addnstr(0, 0, f" efile | {_cwd}".ljust(w - 1), w - 1)
+    _scr.addnstr(0, 0, f" efilem | {_cwd}".ljust(w - 1), w - 1)
     _scr.attroff(curses.A_REVERSE)
 
     for i in range(list_rows):
@@ -129,7 +129,7 @@ def tick_fm(interp, stmt):
                 _status = "Permission denied"
         elif os.path.isfile(target):
             stop_fm(interp, stmt)
-            editor = "/script/enano" if os.path.exists("/script/enano") else "nano"
+            editor = os.environ.get("EDITOR", "nano")
             subprocess.run([editor, target])
             start_fm(interp, stmt)
             _status = f"Edited {chosen}"
