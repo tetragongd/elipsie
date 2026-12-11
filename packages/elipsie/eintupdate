@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -u
 
+# OK, I know, this is in bash. This is meant to update the interpreter, which moves it to /tmp first so it wouldn't work because it kills the thing running it.
+
 URL="https://raw.githubusercontent.com/tetragongd/elipsie/main/elipsie/interpreter.py"
 TARGET="/usr/local/bin/elipsie"
 BACKUP="/tmp/elipsie.bak"
