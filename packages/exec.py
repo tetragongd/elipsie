@@ -36,14 +36,36 @@ def run_file(interp, stmt):
         interp.emit(output)
 
 def run_cmd(interp, stmt):
-    # Usage: exec.cmd('ls -la /script')
+    # Usage: exec.cmd('ls -la /script') or exec.cmd('curl -fsSL https://wttr.in', val.arg1)
     inner = stmt[len("exec.cmd("):-1].strip()
-    command = str(interp.val(inner)).strip()
-    if not command:
-        interp.emit("Usage: exec.cmd(<command>)")
+    if not inner:
+        interp.emit("Usage: exec.cmd(<command> [, arg])")
         return
 
+    if "," in inner:
+        base, extra = inner.split(",", 1)
+        command = str(interp.val(base)).strip() + " " + str(interp.val(extra)).strip()
+    else:
+        command = str(interp.val(inner)).strip()
+
     res = subprocess.run(command, shell=True, capture_output=True, text=True)
+    interp.vars["exit_code"] = res.returncode
+    output = (res.stdout + res.stderr).rstrip("\n")
+    if output:
+        interp.emit(output)
+
+def run_pipe(interp, stmt):
+    # Usage: exec.pipe('hello', 'sudo tee hello') or exec.pipe(val.msg, 'cat > out.txt')
+    inner = stmt[len("exec.pipe("):-1].strip()
+    if "," not in inner:
+        interp.emit("Usage: exec.pipe(<input_text>, <command>)")
+        return
+
+    data_expr, cmd_expr = inner.split(",", 1)
+    payload = str(interp.val(data_expr)) + "\n"
+    command = str(interp.val(cmd_expr)).strip()
+
+    res = subprocess.run(command, shell=True, input=payload, capture_output=True, text=True)
     interp.vars["exit_code"] = res.returncode
     output = (res.stdout + res.stderr).rstrip("\n")
     if output:
@@ -52,3 +74,4 @@ def run_cmd(interp, stmt):
 def register(interp):
     interp.extensions["exec.file("] = run_file
     interp.extensions["exec.cmd("] = run_cmd
+    interp.extensions["exec.pipe("] = run_pipe
