@@ -1,0 +1,52 @@
+#!/usr/bin/env elipsie
+
+/* ematrix - Terminal matrix rain screensaver in ElipsiE */
+
+block.info(
+    val.running(1)
+    val.row(1)
+    val.c1(3)
+    val.c2(11)
+    val.c3(22)
+    val.c4(34)
+    val.c5(47)
+)
+
+curses.start()
+curses.timeout(80)
+
+while( val.running(
+) [[ == 1 ]] (
+    curses.draw(val.row, val.c1, '0101')
+    curses.draw(val.row, val.c2, '2026')
+    curses.draw(val.row, val.c3, 'VAL.')
+    curses.draw(val.row, val.c4, '[[==]]')
+    curses.draw(val.row, val.c5, 'ELIPSIE')
+    curses.refresh()
+
+    curses.key()
+    for case [[ == 'q' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.running
+    ) or else(
+    )
+
+    +1 val.row
+    for case [[ > 20 ]] val.row(
+        curses.clear()
+        block.info(
+            val.row(1)
+        )
+        +1 val.c1
+        +1 val.c2
+        +1 val.c3
+        +1 val.c4
+        +1 val.c5
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
