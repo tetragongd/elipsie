@@ -42,7 +42,7 @@ def start_fm(interp, stmt):
     _cwd = os.getcwd()
     _sel = 0
     _offset = 0
-    _status = "Up/Down: Move | Enter: Open | Backspace: Up | n: New | d: Del | q: Quit"
+    _status = "Enter: Open | Backspace: Up | n: File | m: Dir | r: Ren | x: +x | d: Del | q: Quit"
     _refresh_list()
     interp.vars["running"] = 1
 
@@ -83,13 +83,13 @@ def tick_fm(interp, stmt):
             break
         name = _items[idx]
         full = os.path.join(_cwd, name)
-        label = f"if name == ".." or os.path.isdir(full):
+        if name == ".." or os.path.isdir(full):
             label = f" [DIR] {name}/"
         elif os.access(full, os.X_OK):
             label = f" [EXE] {name}*"
         else:
             label = f"       {name}"
-"
+
         if idx == _sel:
             _scr.attron(curses.A_REVERSE)
             _scr.addnstr(i + 1, 0, label.ljust(w - 1), w - 1)
@@ -139,7 +139,42 @@ def tick_fm(interp, stmt):
             path = os.path.join(_cwd, name)
             open(path, "a", encoding="utf-8").close()
             _refresh_list()
-            _status = f"Created {name}"
+            _status = f"Created file {name}"
+    elif ch == ord("m"):
+        name = _prompt("New folder name: ")
+        if name:
+            try:
+                os.makedirs(os.path.join(_cwd, name), exist_ok=True)
+                _refresh_list()
+                _status = f"Created dir {name}/"
+            except Exception as e:
+                _status = f"Error: {e}"
+    elif ch == ord("r"):
+        if _items and _items[_sel] != "..":
+            chosen = _items[_sel]
+            new_name = _prompt(f"Rename '{chosen}' to: ")
+            if new_name:
+                try:
+                    os.rename(os.path.join(_cwd, chosen), os.path.join(_cwd, new_name))
+                    _refresh_list()
+                    _status = f"Renamed -> {new_name}"
+                except Exception as e:
+                    _status = f"Error: {e}"
+    elif ch == ord("x"):
+        if _items and _items[_sel] != "..":
+            chosen = _items[_sel]
+            target = os.path.join(_cwd, chosen)
+            if os.path.isfile(target):
+                try:
+                    mode = os.stat(target).st_mode
+                    if mode & 0o111:
+                        os.chmod(target, mode & ~0o111)
+                        _status = f"Removed +x from {chosen}"
+                    else:
+                        os.chmod(target, mode | 0o755)
+                        _status = f"Made {chosen} executable (+x)"
+                except Exception as e:
+                    _status = f"Error: {e}"
     elif ch == ord("d"):
         if _items and _items[_sel] != "..":
             chosen = _items[_sel]
@@ -155,44 +190,8 @@ def tick_fm(interp, stmt):
                     _status = f"Deleted {chosen}"
                 except Exception as e:
                     _status = f"Error: {e}"
-        elif ch == ord("r"):
-        if _items and _items[_sel] != "..":
-            chosen = _items[_sel]
-            new_name = _prompt(f"Rename '{chosen}' to: ")
-            if new_name:
-                try:
-                    os.rename(os.path.join(_cwd, chosen), os.path.join(_cwd, new_name))
-                    _refresh_list()
-                    _status = f"Renamed -> {new_name}"
-                except Exception as e:
-                    _status = f"Error: {e}"
-        elif ch == ord("x"):
-        if _items and _items[_sel] != "..":
-            chosen = _items[_sel]
-            target = os.path.join(_cwd, chosen)
-            if os.path.isfile(target):
-                try:
-                    mode = os.stat(target).st_mode
-                    if mode & 0o111:
-                        os.chmod(target, mode & ~0o111)
-                        _status = f"Removed +x from {chosen}"
-                    else:
-                        os.chmod(target, mode | 0o755)
-                        _status = f"Made {chosen} executable (+x)"
-                except Exception as e:
-                    _status = f"Error: {e}"
-        elif ch in (ord("q"), 24):
+    elif ch in (ord("q"), 24):
         interp.vars["running"] = 0
-    elif ch == ord("m"):
-        name = _prompt("New folder name: ")
-        if name:
-            try:
-                os.makedirs(os.path.join(_cwd, name), exist_ok=True)
-                _refresh_list()
-                _status = f"Created dir {name}/"
-            except Exception as e:
-                _status = f"Error: {e}"
-
 
 def register(interp):
     interp.extensions["fm.start("] = start_fm
