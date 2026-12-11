@@ -7,7 +7,9 @@ import urllib.request
 import importlib.util
 
 PKG_DIR = "/etc/elipsie/packages"
+BIN_DIR = "/usr/local/bin"
 REPO_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages"
+ELIPSIE_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/packages/elipsie"
 
 OPS = {
     "==": operator.eq,
@@ -46,33 +48,76 @@ def split_blocks(src):
         out.append("\n".join(buf).strip())
     return out
 
-def install_pkg(name):
+def install_pkg(name, is_elipsie=False):
     if not re.match(r"^[a-zA-Z0-9_-]+$", name):
         print(f"[elipsie] Invalid package name: {name}")
         return
+    if is_elipsie and name == "elipsie":
+        print("[elipsie] Refusing to overwrite core 'elipsie' binary.")
+        return
     try:
-        os.makedirs(PKG_DIR, exist_ok=True)
-        url = f"{REPO_RAW}/{name}.py"
-        dest = os.path.join(PKG_DIR, f"{name}.py")
-        urllib.request.urlretrieve(url, dest)
-        print(f"[elipsie] Installed '{name}' -> {dest}")
+        if is_elipsie:
+            os.makedirs(BIN_DIR, exist_ok=True)
+            url = f"{ELIPSIE_RAW}/{name}"
+            dest = os.path.join(BIN_DIR, name)
+            urllib.request.urlretrieve(url, dest)
+            os.chmod(dest, 0o755)
+            print(f"[elipsie] Installed ElipsiE script '{name}' -> {dest}")
+        else:
+            os.makedirs(PKG_DIR, exist_ok=True)
+            url = f"{REPO_RAW}/{name}.py"
+            dest = os.path.join(PKG_DIR, f"{name}.py")
+            urllib.request.urlretrieve(url, dest)
+            print(f"[elipsie] Installed '{name}' -> {dest}")
     except PermissionError:
-        print(f"[elipsie] Permission denied. Try: sudo elipsie install {name}")
+        flag = "-e " if is_elipsie else ""
+        print(f"[elipsie] Permission denied. Try: sudo elipsie install {flag}{name}")
     except Exception as e:
         print(f"[elipsie] Failed to install '{name}': {e}")
 
-def deinst_pkg(name):
-    dest = os.path.join(PKG_DIR, f"{name}.py")
+def deinst_pkg(name, is_elipsie=False):
+    if is_elipsie and name == "elipsie":
+        print("[elipsie] Refusing to remove core 'elipsie' binary.")
+        return
+    dest = os.path.join(BIN_DIR, name) if is_elipsie else os.path.join(PKG_DIR, f"{name}.py")
     if os.path.exists(dest):
         try:
             os.remove(dest)
             print(f"[elipsie] Deinstalled '{name}'")
         except PermissionError:
-            print(f"[elipsie] Permission denied. Try: sudo elipsie deinst {name}")
+            flag = "-e " if is_elipsie else ""
+            print(f"[elipsie] Permission denied. Try: sudo elipsie deinst {flag}{name}")
     else:
         print(f"[elipsie] Package '{name}' is not installed.")
 
-def list_pkgs():
+def _installed_elipsie_scripts():
+    if not os.path.isdir(BIN_DIR):
+        return []
+    found = []
+    for fname in sorted(os.listdir(BIN_DIR)):
+        if fname == "elipsie":
+            continue
+        path = os.path.join(BIN_DIR, fname)
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                    if "elipsie" in f.readline():
+                        found.append(fname)
+            except Exception:
+                pass
+    return found
+
+def list_pkgs(is_elipsie=False):
+    if is_elipsie:
+        scripts = _installed_elipsie_scripts()
+        if not scripts:
+            print("[elipsie] No ElipsiE scripts installed in /usr/local/bin.")
+        else:
+            print(f"[elipsie] Installed ElipsiE scripts ({BIN_DIR}):")
+            for s in scripts:
+                print(f"  - {s}")
+        return
+
     if not os.path.isdir(PKG_DIR):
         print("[elipsie] No packages installed.")
         return
@@ -84,14 +129,24 @@ def list_pkgs():
         for p in pkgs:
             print(f"  - {p}")
 
-def update_pkgs(name=None):
+def update_pkgs(name=None, is_elipsie=False):
     if name:
-        dest = os.path.join(PKG_DIR, f"{name}.py")
+        dest = os.path.join(BIN_DIR, name) if is_elipsie else os.path.join(PKG_DIR, f"{name}.py")
         if not os.path.exists(dest):
             print(f"[elipsie] Package '{name}' is not installed.")
             return
-        deinst_pkg(name)
-        install_pkg(name)
+        deinst_pkg(name, is_elipsie)
+        install_pkg(name, is_elipsie)
+        return
+
+    if is_elipsie:
+        scripts = _installed_elipsie_scripts()
+        if not scripts:
+            print("[elipsie] No ElipsiE scripts installed in /usr/local/bin.")
+            return
+        for s in scripts:
+            deinst_pkg(s, True)
+            install_pkg(s, True)
         return
 
     if not os.path.isdir(PKG_DIR):
@@ -102,8 +157,8 @@ def update_pkgs(name=None):
         print("[elipsie] No packages installed.")
         return
     for p in pkgs:
-        deinst_pkg(p)
-        install_pkg(p)
+        deinst_pkg(p, False)
+        install_pkg(p, False)
 
 class ElipsiE:
     def __init__(self, args=None):
@@ -235,7 +290,6 @@ class ElipsiE:
                 while self.cond(self.vars.get(k, ""), cexpr):
                     self.run(body)
                 return
-
         # 8. for case [[ ... ]] val.x( ... ) or else( ... )
         if s.startswith("for case"):
             m = re.match(
@@ -250,23 +304,30 @@ class ElipsiE:
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: elipsie <script> [args...] | -i '<code>' | install <pkg> | deinst <pkg> | update [pkg] | list")
+        print("Usage: elipsie <script> [args...] | -i '<code>' | install [-e] <pkg> | deinst [-e] <pkg> | update [-e] [pkg] | list [-e]")
         sys.exit(1)
 
     cmd = sys.argv[1]
 
-    if cmd == "install" and len(sys.argv) >= 3:
-        install_pkg(sys.argv[2])
-        return
-    if cmd == "deinst" and len(sys.argv) >= 3:
-        deinst_pkg(sys.argv[2])
-        return
-    if cmd == "update":
-        update_pkgs(sys.argv[2] if len(sys.argv) >= 3 else None)
-        return
-    if cmd == "list":
-        list_pkgs()
-        return
+    if cmd in ("install", "deinst", "update", "list"):
+        rest = sys.argv[2:]
+        is_elipsie = False
+        if rest and rest[0] in ("-e", "--elipsie"):
+            is_elipsie = True
+            rest = rest[1:]
+
+        if cmd == "install" and rest:
+            install_pkg(rest[0], is_elipsie)
+            return
+        if cmd == "deinst" and rest:
+            deinst_pkg(rest[0], is_elipsie)
+            return
+        if cmd == "update":
+            update_pkgs(rest[0] if rest else None, is_elipsie)
+            return
+        if cmd == "list":
+            list_pkgs(is_elipsie)
+            return
 
     if cmd == "-i":
         code = sys.argv[2] if len(sys.argv) >= 3 else ""
