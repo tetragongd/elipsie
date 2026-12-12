@@ -2,6 +2,7 @@ import curses
 
 _stdscr = None
 _buttons = []
+_checkboxes = []
 
 
 def _ensure_scr():
@@ -23,6 +24,7 @@ def _ensure_scr():
 def start_cmd(interp, stmt):
     _ensure_scr()
     _buttons.clear()
+    _checkboxes.clear()
     interp.vars.setdefault("clicked", "")
     interp.vars.setdefault("mouse_x", 0)
     interp.vars.setdefault("mouse_y", 0)
@@ -32,6 +34,7 @@ def start_cmd(interp, stmt):
 def stop_cmd(interp, stmt):
     global _stdscr
     _buttons.clear()
+    _checkboxes.clear()
     if _stdscr is not None:
         try:
             curses.mousemask(0)
@@ -47,6 +50,7 @@ def stop_cmd(interp, stmt):
 def clear_cmd(interp, stmt):
     scr = _ensure_scr()
     _buttons.clear()
+    _checkboxes.clear()
     scr.erase()
 
 
@@ -118,6 +122,31 @@ def button_cmd(interp, stmt):
         pass
 
 
+def checkbox_cmd(interp, stmt):
+    scr = _ensure_scr()
+    inner = stmt[len("gui.checkbox(") : -1]
+    parts = [x.strip() for x in inner.split(",", 4)]
+    cb_id = str(interp.val(parts[0]))
+    y = int(interp.val(parts[1]))
+    x = int(interp.val(parts[2]))
+    label = str(interp.val(parts[3]))
+    if len(parts) > 4:
+        checked = int(interp.val(parts[4])) != 0
+    else:
+        checked = int(interp.vars.get(cb_id, 0)) != 0
+    interp.vars[cb_id] = 1 if checked else 0
+    mark = "X" if checked else " "
+    box = f"[{mark}] {label}"
+    w = len(box)
+    _checkboxes.append((cb_id, y, x, x + w - 1))
+    _, max_x = scr.getmaxyx()
+    try:
+        attr = curses.A_BOLD if checked else curses.A_NORMAL
+        scr.addnstr(y, x, box, max(0, max_x - x - 1), attr)
+    except Exception:
+        pass
+
+
 def poll_cmd(interp, stmt):
     scr = _ensure_scr()
     interp.vars["clicked"] = ""
@@ -136,7 +165,13 @@ def poll_cmd(interp, stmt):
             for btn_id, by, bx1, bx2 in _buttons:
                 if my == by and bx1 <= mx <= bx2:
                     interp.vars["clicked"] = btn_id
-                    break
+                    return
+            for cb_id, cy, cx1, cx2 in _checkboxes:
+                if my == cy and cx1 <= mx <= cx2:
+                    cur = int(interp.vars.get(cb_id, 0))
+                    interp.vars[cb_id] = 0 if cur else 1
+                    interp.vars["clicked"] = cb_id
+                    return
         except Exception:
             pass
     elif ch in (10, 13, curses.KEY_ENTER):
@@ -164,4 +199,6 @@ def register(interp):
     interp.extensions["gui.window("] = window_cmd
     interp.extensions["gui.text("] = text_cmd
     interp.extensions["gui.button("] = button_cmd
+    interp.extensions["gui.checkbox("] = checkbox_cmd
     interp.extensions["gui.poll("] = poll_cmd
+
