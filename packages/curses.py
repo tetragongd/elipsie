@@ -78,6 +78,7 @@ def highway_cmd(interp, stmt):
         except Exception:
             pass
 
+
 def draw_cmd(interp, stmt):
     inner = stmt[len("curses.draw("):-1]
     r_s, c_s, t_s = [x.strip() for x in inner.split(",", 2)]
