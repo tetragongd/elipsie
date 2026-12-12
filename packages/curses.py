@@ -161,9 +161,12 @@ def highway_cmd(interp, stmt):
 
 def register(interp):
     interp.extensions["curses.init("] = init_cmd
+    interp.extensions["curses.start("] = init_cmd
     interp.extensions["curses.end("] = end_cmd
+    interp.extensions["curses.stop("] = end_cmd
     interp.extensions["curses.clear("] = clear_cmd
     interp.extensions["curses.refresh("] = refresh_cmd
+    interp.extensions["curses.render("] = refresh_cmd
     interp.extensions["curses.timeout("] = timeout_cmd
     interp.extensions["curses.text("] = text_cmd
     interp.extensions["curses.prompt("] = prompt_cmd
