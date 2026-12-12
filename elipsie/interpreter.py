@@ -7,7 +7,7 @@ import urllib.request
 PKG_DIR = "/etc/elipsie/packages"
 PLUG_DIR = "/etc/elipsie/packages/plugins"
 APP_DIR = "/usr/local/bin"
-BASE_URL = "https://githubusercontent.com"
+BASE_URL = "https://raw.githubusercontent.com"
 
 
 def fetch_file(url, dest, executable=False):
