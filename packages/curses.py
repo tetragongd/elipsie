@@ -54,6 +54,13 @@ def draw_cmd(interp, stmt):
         except Exception:
             pass
 
+def size_cmd(interp, stmt):
+    if _stdscr:
+        h, w = _stdscr.getmaxyx()
+        interp.vars["rows"] = h
+        interp.vars["cols"] = w
+        interp.vars["fullplate"] = "=" * max(10, w - 8)
+
 def drawfile_cmd(interp, stmt):
     inner = stmt[len("curses.drawfile("):-1]
     r_s, c_s, p_s = [x.strip() for x in inner.split(",", 2)]
@@ -130,3 +137,4 @@ def register(interp):
     interp.extensions["curses.bar("] = bar_cmd
     interp.extensions["curses.key("] = key_cmd
     interp.extensions["curses.erase("] = erase_cmd
+    interp.extensions["curses.size("] = size_cmd
