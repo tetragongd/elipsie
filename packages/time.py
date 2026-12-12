@@ -25,17 +25,20 @@ def beat_cmd(interp, stmt):
         interp.vars["t0"] = t0
     bpm = float(interp.val(bpm_s))
     prev_w = int(interp.val(prev_s))
+    cur_plate = int(interp.vars.get("plate", 3))
     now_ms = int(time.monotonic() * 1000)
     el = max(0, now_ms - t0)
     beat_ms = 60000.0 / bpm
     w = int(el // beat_ms) + 1
     frac = (el - ((w - 1) * beat_ms)) / beat_ms
     seq = [2, 1, 5, 4, 3]
+    completed_safe = seq[(prev_w - 1) % 5]
+    tick = 1 if w > prev_w else 0
     interp.vars["wave"] = w
     interp.vars["frac"] = round(frac, 4)
-    interp.vars["safe"] = seq[(prev_w - 1) % 5]
-    interp.vars["beat_tick"] = 1 if w > prev_w else 0
-
+    interp.vars["safe"] = completed_safe
+    interp.vars["beat_tick"] = tick
+    interp.vars["hit"] = 1 if (tick == 1 and cur_plate != completed_safe) else 0
 
 def register(interp):
     interp.extensions["time.now("] = now
