@@ -2,7 +2,7 @@
 
 **ElipsiE** is a lightweight, extensible, zero-bloat scripting language and dual-track package manager written in pure Python (`~7 KB` single-file runtime), created in **2026** by **The T3tr4g0ns**.
 
-> **Coding Club & Live Demo:** Check out **[CLUB.md](CLUB.md)** or **[Open in GitHub Codespaces](https://codespaces.new)** for an instant pre-configured Debian shell!
+> **Coding Club & Live Demo:** Check out **[CLUB.md](CLUB.md)** or **[Open in GitHub Codespaces](https://turbo-enigma-x5jv5pqxrj5jfpqjw.github.dev/)** for an instant pre-configured Debian shell!
 
 Its name comes directly from the Unicode ellipsis character **`…` (`U+2026`)**—a nod to the year **2026** and the idea that simple, readable blocks can keep expanding indefinitely without bloating the core interpreter.
 
