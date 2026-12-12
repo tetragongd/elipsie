@@ -33,9 +33,8 @@ def beat_cmd(interp, stmt):
     seq = [2, 1, 5, 4, 3]
     interp.vars["wave"] = w
     interp.vars["frac"] = round(frac, 4)
-    interp.vars["safe"] = seq[(w - 1) % 5]
+    interp.vars["safe"] = seq[(prev_w - 1) % 5]
     interp.vars["beat_tick"] = 1 if w > prev_w else 0
-
 
 
 def register(interp):
