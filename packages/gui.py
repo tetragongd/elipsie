@@ -5,6 +5,13 @@ _buttons = []
 _checkboxes = []
 
 
+def _clean_str(interp, raw):
+    s = str(interp.val(raw)).strip()
+    if len(s) >= 2 and ((s[0] == "'" and s[-1] == "'") or (s[0] == '"' and s[-1] == '"')):
+        s = s[1:-1]
+    return s
+
+
 def _ensure_scr():
     global _stdscr
     if _stdscr is None:
@@ -74,7 +81,7 @@ def window_cmd(interp, stmt):
     x = int(interp.val(parts[1]))
     h = int(interp.val(parts[2]))
     w = int(interp.val(parts[3]))
-    title = str(interp.val(parts[4])) if len(parts) > 4 else ""
+    title = _clean_str(interp, parts[4]) if len(parts) > 4 else ""
     max_y, max_x = scr.getmaxyx()
     h = max(3, min(h, max_y - y))
     w = max(4, min(w, max_x - x))
@@ -96,7 +103,7 @@ def text_cmd(interp, stmt):
     y_s, x_s, txt_s = [x.strip() for x in inner.split(",", 2)]
     y = int(interp.val(y_s))
     x = int(interp.val(x_s))
-    txt = str(interp.val(txt_s))
+    txt = _clean_str(interp, txt_s)
     _, max_x = scr.getmaxyx()
     try:
         scr.addnstr(y, x, txt, max(0, max_x - x - 1))
@@ -108,10 +115,10 @@ def button_cmd(interp, stmt):
     scr = _ensure_scr()
     inner = stmt[len("gui.button(") : -1]
     parts = [x.strip() for x in inner.split(",", 3)]
-    btn_id = str(interp.val(parts[0]))
+    btn_id = _clean_str(interp, parts[0])
     y = int(interp.val(parts[1]))
     x = int(interp.val(parts[2]))
-    label = str(interp.val(parts[3]))
+    label = _clean_str(interp, parts[3])
     box = f"[ {label} ]"
     w = len(box)
     _buttons.append((btn_id, y, x, x + w - 1))
@@ -126,12 +133,12 @@ def checkbox_cmd(interp, stmt):
     scr = _ensure_scr()
     inner = stmt[len("gui.checkbox(") : -1]
     parts = [x.strip() for x in inner.split(",", 4)]
-    cb_id = str(interp.val(parts[0]))
+    cb_id = _clean_str(interp, parts[0])
     y = int(interp.val(parts[1]))
     x = int(interp.val(parts[2]))
-    label = str(interp.val(parts[3]))
+    label = _clean_str(interp, parts[3])
     if cb_id not in interp.vars and len(parts) > 4:
-        raw = str(interp.val(parts[4])).strip()
+        raw = _clean_str(interp, parts[4])
         interp.vars[cb_id] = 1 if raw in ("1", "True", "true") else 0
     checked = str(interp.vars.get(cb_id, 0)).strip() in ("1", "True", "true")
     interp.vars[cb_id] = 1 if checked else 0
@@ -159,9 +166,16 @@ def poll_cmd(interp, stmt):
         return
     if ch == curses.KEY_MOUSE:
         try:
-            _, mx, my, _, _ = curses.getmouse()
+            _, mx, my, _, bstate = curses.getmouse()
             interp.vars["mouse_x"] = mx
             interp.vars["mouse_y"] = my
+            click_mask = (
+                curses.BUTTON1_CLICKED
+                | curses.BUTTON1_PRESSED
+                | curses.BUTTON1_DOUBLE_CLICKED
+            )
+            if not (bstate & click_mask):
+                return
             for btn_id, by, bx1, bx2 in _buttons:
                 if my == by and bx1 <= mx <= bx2:
                     interp.vars["clicked"] = btn_id
