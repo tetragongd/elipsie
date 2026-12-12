@@ -40,6 +40,42 @@ def timeout_cmd(interp, stmt):
     if _stdscr:
         _stdscr.timeout(ms)
 
+def highway_cmd(interp, stmt):
+    if not _stdscr:
+        return
+    inner = stmt[len("curses.highway("):-1]
+    w_s, frac_s, p_s = [x.strip() for x in inner.split(",", 2)]
+    w = int(interp.val(w_s))
+    frac = float(interp.val(frac_s))
+    player_plate = int(interp.val(p_s))
+    h, cols = _stdscr.getmaxyx()
+    end_x = max(26, cols - 6)
+    step = 20
+    max_waves = max(1, (end_x - 6) // step + 1)
+    seq = [2, 1, 5, 4, 3]
+    usable_h = max(15, h - 5)
+    step_y = max(3, usable_h // 5)
+    fullplate = "=" * max(10, cols - 8)
+    for lane in range(1, 6):
+        lane_y = 2 + (lane - 1) * step_y
+        plate_y = lane_y + 1
+        try:
+            _stdscr.addnstr(plate_y, 4, fullplate, max(0, cols - 5))
+            if lane == player_plate:
+                _stdscr.addnstr(lane_y, 6, "@", 1)
+            for idx in range(max_waves):
+                wn = w + idx
+                if wn > 32:
+                    break
+                x = int(6 + (idx + (1.0 - frac)) * step)
+                if 6 <= x <= end_x - 2:
+                    safe_lane = seq[(wn - 1) % 5]
+                    if lane != safe_lane:
+                        glyph = "##" if idx == 0 else "[]"
+                        _stdscr.addnstr(lane_y, x, glyph, 2)
+        except Exception:
+            pass
+
 def draw_cmd(interp, stmt):
     inner = stmt[len("curses.draw("):-1]
     r_s, c_s, t_s = [x.strip() for x in inner.split(",", 2)]
@@ -148,3 +184,4 @@ def register(interp):
     interp.extensions["curses.key("] = key_cmd
     interp.extensions["curses.erase("] = erase_cmd
     interp.extensions["curses.size("] = size_cmd
+    interp.extensions["curses.highway("] = highway_cmd
