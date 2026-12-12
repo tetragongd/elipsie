@@ -1,174 +1,70 @@
-import curses
+import time
 
-_stdscr = None
+def now_cmd(interp, stmt):
+    t0 = int(time.monotonic() * 1000)
+    interp.vars["t0"] = t0
 
-def init_cmd(interp, stmt):
-    global _stdscr
-    if _stdscr is None:
-        _stdscr = curses.initscr()
-        curses.noecho()
-        curses.cbreak()
-        _stdscr.keypad(True)
-        try:
-            curses.curs_set(0)
-        except Exception:
-            pass
-
-def end_cmd(interp, stmt):
-    global _stdscr
-    if _stdscr is not None:
-        try:
-            _stdscr.keypad(False)
-            curses.nocbreak()
-            curses.echo()
-            curses.endwin()
-        except Exception:
-            pass
-        _stdscr = None
-
-def clear_cmd(interp, stmt):
-    if _stdscr is not None:
-        _stdscr.erase()
-
-def refresh_cmd(interp, stmt):
-    if _stdscr is not None:
-        _stdscr.refresh()
-
-def timeout_cmd(interp, stmt):
-    if _stdscr is not None:
-        inner = stmt[len("curses.timeout("):-1].strip()
-        ms = int(interp.val(inner))
-        _stdscr.timeout(ms)
-
-def text_cmd(interp, stmt):
-    if _stdscr is None:
-        return
-    inner = stmt[len("curses.text("):-1]
-    y_s, x_s, txt_s = [x.strip() for x in inner.split(",", 2)]
-    y = int(interp.val(y_s))
-    x = int(interp.val(x_s))
-    txt = str(interp.val(txt_s))
-    h, cols = _stdscr.getmaxyx()
-    if 0 <= y < h and 0 <= x < cols:
-        try:
-            _stdscr.addnstr(y, x, txt, max(0, cols - x - 1))
-        except Exception:
-            pass
-
-def prompt_cmd(interp, stmt):
-    if _stdscr is None:
-        interp.vars["prompt"] = ""
-        interp.vars["input"] = ""
-        return
-    inner = stmt[len("curses.prompt("):-1].strip()
-    parts = [x.strip() for x in inner.split(",", 2)]
-    h, cols = _stdscr.getmaxyx()
-    if len(parts) == 3:
-        y = int(interp.val(parts[0]))
-        x = int(interp.val(parts[1]))
-        label = str(interp.val(parts[2]))
+def ms_cmd(interp, stmt):
+    inner = stmt[len("time.ms("):-1].strip()
+    t0 = int(time.monotonic() * 1000)
+    if inner.startswith("val."):
+        interp.vars[inner[4:]] = t0
     else:
-        y = max(0, h - 1)
-        x = 0
-        label = str(interp.val(parts[0])) if parts[0] else ":"
-    try:
-        _stdscr.timeout(-1)
-        _stdscr.move(y, x)
-        _stdscr.clrtoeol()
-        _stdscr.addnstr(y, x, label, max(0, cols - x - 1))
-        curses.echo()
-        try:
-            curses.curs_set(1)
-        except Exception:
-            pass
-        raw = _stdscr.getstr(y, min(cols - 1, x + len(label)), max(1, cols - x - len(label) - 1))
-        res = raw.decode("utf-8", errors="replace")
-    except Exception:
-        res = ""
-    finally:
-        curses.noecho()
-        try:
-            curses.curs_set(0)
-        except Exception:
-            pass
-    interp.vars["prompt"] = res
-    interp.vars["input"] = res
+        interp.vars["t0"] = t0
 
-def key_cmd(interp, stmt):
-    if _stdscr is None:
-        interp.vars["key"] = ""
-        return
-    try:
-        ch = _stdscr.getch()
-    except Exception:
-        ch = -1
-    if ch == -1:
-        interp.vars["key"] = ""
-    elif ch == curses.KEY_UP:
-        interp.vars["key"] = "UP"
-    elif ch == curses.KEY_DOWN:
-        interp.vars["key"] = "DOWN"
-    elif ch == curses.KEY_LEFT:
-        interp.vars["key"] = "LEFT"
-    elif ch == curses.KEY_RIGHT:
-        interp.vars["key"] = "RIGHT"
-    elif 32 <= ch <= 126:
-        interp.vars["key"] = chr(ch)
+def elapsed_cmd(interp, stmt):
+    inner = stmt[len("time.elapsed("):-1].strip()
+    t0 = int(interp.val(inner))
+    now_ms = int(time.monotonic() * 1000)
+    interp.vars["elapsed"] = max(0, now_ms - t0)
+
+def sleep_cmd(interp, stmt):
+    inner = stmt[len("time.sleep("):-1].strip()
+    ms = int(interp.val(inner))
+    time.sleep(ms / 1000.0)
+
+def beat_cmd(interp, stmt):
+    inner = stmt[len("time.beat("):-1]
+    t0_s, bpm_s, prev_s = [x.strip() for x in inner.split(",", 2)]
+    t0_raw = str(interp.val(t0_s)).strip()
+    if t0_raw.isdigit():
+        t0 = int(t0_raw)
     else:
-        interp.vars["key"] = str(ch)
-
-def highway_cmd(interp, stmt):
-    if _stdscr is None:
-        return
-    inner = stmt[len("curses.highway("):-1]
-    w_s, frac_s, p_s = [x.strip() for x in inner.split(",", 2)]
-    w = int(interp.val(w_s))
-    frac = float(interp.val(frac_s))
-    player_plate = int(interp.val(p_s))
+        t0 = int(time.monotonic() * 1000)
+        interp.vars["t0"] = t0
+    bpm = float(interp.val(bpm_s))
+    prev_w = int(interp.val(prev_s))
     start_beat = int(interp.vars.get("start_beat", 1))
-    max_beat = start_beat + 31
-    h, cols = _stdscr.getmaxyx()
-    end_x = max(26, cols - 6)
-    step = 20
-    max_waves = max(1, (end_x - 6) // step + 1)
-    usable_h = max(15, h - 5)
-    step_y = max(3, usable_h // 5)
-    fullplate = "=" * max(10, cols - 8)
+    cur_plate = int(interp.vars.get("plate", 3))
+    now_ms = int(time.monotonic() * 1000)
+    el = max(0, now_ms - t0)
+    beat_ms = 60000.0 / bpm
+    offset = int(el // beat_ms)
+    w = start_beat + offset
+    frac = (el - (offset * beat_ms)) / beat_ms
 
     def safe_for(beat_num):
         if beat_num >= 354:
             return [3, 4, 5, 1, 2][(beat_num - 354) % 5]
         return [2, 1, 5, 4, 3][(beat_num - 1) % 5]
 
-    for lane in range(1, 6):
-        lane_y = 2 + (lane - 1) * step_y
-        plate_y = lane_y + 1
-        try:
-            _stdscr.addnstr(plate_y, 4, fullplate, max(0, cols - 5))
-            for idx in range(max_waves):
-                wn = w + idx
-                if wn > max_beat:
-                    break
-                x = int(6 + (idx + (1.0 - frac)) * step)
-                if 6 <= x <= end_x - 2:
-                    if lane != safe_for(wn):
-                        glyph = "##" if idx == 0 else "[]"
-                        _stdscr.addnstr(plate_y, x, glyph, 2)
-            if lane == player_plate:
-                _stdscr.addnstr(plate_y, 6, "@", 1)
-        except Exception:
-            pass
+    completed_safe = safe_for(prev_w)
+    if w > prev_w:
+        interp.vars["beat_tick"] = 1
+        interp.vars["prev_wave"] = w
+        if cur_plate != completed_safe:
+            interp.vars["alive"] = 0
+            interp.vars["hit"] = 1
+    else:
+        interp.vars["beat_tick"] = 0
+    interp.vars["wave"] = w
+    interp.vars["beat_count"] = w - start_beat + 1
+    interp.vars["frac"] = round(frac, 4)
+    interp.vars["safe"] = completed_safe
 
 def register(interp):
-    interp.extensions["curses.init("] = init_cmd
-    interp.extensions["curses.start("] = init_cmd
-    interp.extensions["curses.end("] = end_cmd
-    interp.extensions["curses.stop("] = end_cmd
-    interp.extensions["curses.clear("] = clear_cmd
-    interp.extensions["curses.refresh("] = refresh_cmd
-    interp.extensions["curses.render("] = refresh_cmd
-    interp.extensions["curses.timeout("] = timeout_cmd
-    interp.extensions["curses.text("] = text_cmd
-    interp.extensions["curses.prompt("] = prompt_cmd
-    interp.extensions["curses.key("] = key_cmd
-    interp.extensions["curses.highway("] = highway_cmd
+    interp.extensions["time.now("] = now_cmd
+    interp.extensions["time.ms("] = ms_cmd
+    interp.extensions["time.elapsed("] = elapsed_cmd
+    interp.extensions["time.sleep("] = sleep_cmd
+    interp.extensions["time.beat("] = beat_cmd
