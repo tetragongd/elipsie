@@ -14,7 +14,25 @@ def sleep_cmd(interp, stmt):
     duration_ms = float(interp.val(inner))
     time.sleep(duration_ms / 1000.0)
 
+def beat_cmd(interp, stmt):
+    inner = stmt[len("time.beat("):-1]
+    t0_s, bpm_s, prev_s = [x.strip() for x in inner.split(",", 2)]
+    t0 = int(interp.val(t0_s))
+    bpm = float(interp.val(bpm_s))
+    prev_w = int(interp.val(prev_s))
+    now_ms = int(time.monotonic() * 1000)
+    el = max(0, now_ms - t0)
+    beat_ms = 60000.0 / bpm
+    w = int(el // beat_ms) + 1
+    frac = el - ((w - 1) * beat_ms)
+    x = max(6, min(26, int(26 - (frac / beat_ms) * 20)))
+    interp.vars["wave"] = w
+    interp.vars["obsx"] = x
+    interp.vars["beat_tick"] = 1 if w > prev_w else 0
+
 def register(interp):
     interp.extensions["time.now("] = now
     interp.extensions["time.ms("] = ms
     interp.extensions["time.sleep("] = sleep_cmd
+    interp.extensions["time.beat("] = beat_cmd
+
