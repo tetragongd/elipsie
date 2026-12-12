@@ -70,8 +70,7 @@ def bar_cmd(interp, stmt):
 def draw_cmd(interp, stmt):
     if _stdscr is None:
         return
-    prefix = "curses.draw(" if stmt.startswith("curses.draw(") else "curses.text("
-    inner = stmt[len(prefix):-1]
+    inner = stmt[len("curses.draw("):-1]
     y_s, x_s, txt_s = [x.strip() for x in inner.split(",", 2)]
     y = int(interp.val(y_s))
     x = int(interp.val(x_s))
@@ -189,11 +188,9 @@ def register(interp):
     interp.extensions["curses.size("] = size_cmd
     interp.extensions["curses.erase("] = erase_cmd
     interp.extensions["curses.refresh("] = refresh_cmd
-    interp.extensions["curses.render("] = refresh_cmd
     interp.extensions["curses.timeout("] = timeout_cmd
     interp.extensions["curses.bar("] = bar_cmd
     interp.extensions["curses.draw("] = draw_cmd
-    interp.extensions["curses.text("] = draw_cmd
     interp.extensions["curses.prompt("] = prompt_cmd
     interp.extensions["curses.key("] = key_cmd
     interp.extensions["curses.highway("] = highway_cmd
