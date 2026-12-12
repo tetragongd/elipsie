@@ -60,6 +60,14 @@ def size_cmd(interp, stmt):
         interp.vars["rows"] = h
         interp.vars["cols"] = w
         interp.vars["fullplate"] = "=" * max(10, w - 8)
+        usable_h = max(15, h - 5)
+        step_y = max(3, usable_h // 5)
+        for i in range(5):
+            lane_y = 2 + i * step_y
+            interp.vars[f"l{i+1}_row"] = lane_y
+            interp.vars[f"p{i+1}_row"] = lane_y + 1
+        interp.vars["stat_row"] = max(17, h - 3)
+        interp.vars["hud_row"] = max(18, h - 1)
 
 def drawfile_cmd(interp, stmt):
     inner = stmt[len("curses.drawfile("):-1]
