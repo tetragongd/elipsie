@@ -1,0 +1,169 @@
+#!/usr/bin/env elipsie
+
+/* eplates - Dynamic Screen-Filling 32-Beat 157 BPM Plate Runner */
+
+block.dependencies(
+    curses
+    exec
+    time
+)
+
+block.dependencies.p(
+    eplates.m4a
+)
+
+block.info(
+    val.alive(1)
+    val.won(0)
+    val.plate(3)
+    val.wave(1)
+    val.prev_wave(1)
+    val.beat_tick(0)
+    val.frac(0)
+    val.safe(2)
+    val.l3_row(10)
+    val.stat_row(21)
+    val.hud_row(23)
+    val.hit(0)
+)
+
+curses.start()
+curses.size()
+
+/* Unskippable 4-Beat 157 BPM Lead-In Countdown */
+curses.erase()
+curses.bar(0, '   eplates [157 BPM | 32 Beats] | Fullscreen Auto-Fill | Lock Into the Beat!   ')
+curses.draw(val.l3_row, 12, '[  1 ...  ]   (Get ready on Plate 3!)')
+curses.refresh()
+time.sleep(382)
+
+curses.erase()
+curses.bar(0, '   eplates [157 BPM | 32 Beats] | Fullscreen Auto-Fill | Lock Into the Beat!   ')
+curses.draw(val.l3_row, 12, '[  2 ...  ]   (Tap UP on every beat!)')
+curses.refresh()
+time.sleep(382)
+
+curses.erase()
+curses.bar(0, '   eplates [157 BPM | 32 Beats] | Fullscreen Auto-Fill | Lock Into the Beat!   ')
+curses.draw(val.l3_row, 12, '[  3 ...  ]   (Top wraps to Bottom!)')
+curses.refresh()
+time.sleep(382)
+
+curses.erase()
+curses.bar(0, '   eplates [157 BPM | 32 Beats] | Fullscreen Auto-Fill | Lock Into the Beat!   ')
+curses.draw(val.l3_row, 12, '[  4 - GO! ]')
+curses.refresh()
+time.sleep(382)
+
+/* Anchor monotonic clock t0 right on Beat 1 & launch BGM */
+time.ms(val.t0)
+exec.cmd('ffplay -nodisp -autoexit /etc/elipsie/plugins/eplates.m4a >/dev/null 2>&1 & echo $! > /tmp/eplates_bgm.pid')
+
+curses.timeout(16)
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.size()
+    time.beat(val.t0, 157, val.prev_wave)
+
+     time.beat(val.t0, 157, val.prev_wave)
+
+ for case [[ == 1 ]] val.beat_tick(
+     +1 val.prev_wave
+ ) or else(
+ )
+
+ for case [[ == 1 ]] val.hit(
+     -1 val.alive
+ ) or else(
+ ) )
+
+
+    for case [[ == 0 ]] val.beat_tick(
+        block.info(
+            val.hit(0)
+        )
+    ) or else(
+    )
+
+    for case [[ == 1 ]] val.beat_tick(
+        +1 val.prev_wave
+    ) or else(
+    )
+
+    for case [[ == 1 ]] val.hit(
+        -1 val.alive
+    ) or else(
+    )
+
+    for case [[ > 32 ]] val.wave(
+        block.info(
+            val.won(1)
+            val.alive(0)
+        )
+    ) or else(
+    )
+
+    curses.erase()
+    curses.bar(0, '   eplates [157 BPM | 32 Beats] | Tap UP on Every Beat! | Q: Quit   ')
+    curses.highway(val.wave, val.frac, val.plate)
+
+    curses.draw(val.stat_row, 4, 'Beat:')
+    curses.draw(val.stat_row, 10, val.wave)
+    curses.draw(val.stat_row, 14, '/ 32    Plate:')
+    curses.draw(val.stat_row, 29, val.plate)
+    curses.bar(val.hud_row, '   [UP / W] Move Up (Wraps Top->Bottom)   |   [DOWN / S] Move Down   |   [Q] Quit   ')
+    curses.refresh()
+
+    curses.key()
+
+    for case [[ == 'UP' ]] val.key(
+        -1 val.plate
+    ) or else(
+    )
+    for case [[ == 'w' ]] val.key(
+        -1 val.plate
+    ) or else(
+    )
+    for case [[ < 1 ]] val.plate(
+        block.info(
+            val.plate(5)
+        )
+    ) or else(
+    )
+
+    for case [[ == 'DOWN' ]] val.key(
+        +1 val.plate
+    ) or else(
+    )
+    for case [[ == 's' ]] val.key(
+        +1 val.plate
+    ) or else(
+    )
+    for case [[ > 5 ]] val.plate(
+        block.info(
+            val.plate(1)
+        )
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'CTRL_X' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+exec.cmd('kill $(cat /tmp/eplates_bgm.pid 2>/dev/null) 2>/dev/null; rm -f /tmp/eplates_bgm.pid')
+
+for case [[ == 1 ]] val.won(
+    pr('You win! 157 BPM Plate Master - All 32 Beats Cleared!')
+) or else(
+    pr('OFF BEAT! Crashed on Beat:')
+    pr(val.wave)
+)
