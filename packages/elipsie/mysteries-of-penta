@@ -1,0 +1,145 @@
+#!/usr/bin/env elipsie
+
+/* epenta - Penta & Exa's Interactive ElipsiE (U+2026) Lore & Syntax Decoder */
+
+block.dependencies(
+    curses
+)
+
+block.info(
+    val.alive(1)
+    val.clue(1)
+    val.title('Clue 1/6: The Name "ElipsiE" & U+2026')
+    val.l1('Penta: "Why is there an ellipsis (...) as the logo?!"')
+    val.l2('Exa:   "Check Unicode: horizontal ellipsis is U+2026, and it was made in 2026!"')
+    val.l3('Penta: "And E-lips-iE has L-I-S-P scrambled inside, ported into a girl\'s name!"')
+    val.l4('Status: [SOLVED] Triple-layered etymology confirmed.')
+)
+
+curses.start()
+
+while( val.alive(
+) [[ == 1 ]] (
+    for case [[ == 1 ]] val.clue(
+        block.info(
+            val.title('Clue 1/6: The Name "ElipsiE" & U+2026')
+            val.l1('Penta: "Why is there an ellipsis (...) as the logo?!"')
+            val.l2('Exa:   "Check Unicode: horizontal ellipsis is U+2026, and it was made in 2026!"')
+            val.l3('Penta: "And E-lips-iE has L-I-S-P scrambled inside, ported into a girl\'s name!"')
+            val.l4('Status: [SOLVED] Triple-layered etymology confirmed.')
+        )
+    ) or else(
+    )
+
+    for case [[ == 2 ]] val.clue(
+        block.info(
+            val.title('Clue 2/6: Prefix Math & Parentheses (+5 val.score)')
+            val.l1('Exa:   "Why does +5 go BEFORE val.score instead of val.score += 5?!"')
+            val.l2('Penta: "Because Lisp uses prefix notation! And look at all these parens:"')
+            val.l3('Exa:   "for case [[ == 1 ]] val.cur( block.info( ... ) ) or else( ) — pure chaos."')
+            val.l4('Status: [SOLVED] Lisp DNA detected inside a ~7 KB Python runtime.')
+        )
+    ) or else(
+    )
+
+    for case [[ == 3 ]] val.clue(
+        block.info(
+            val.title('Clue 3/6: WASD = Was Daemon (OpenRC Lore)')
+            val.l1('Penta: "Why does /etc/init.d/elipsied say WASD = Was Daemon?!"')
+            val.l2('Exa:   "Think about it: WAS-D. Literally Was Daemon. Peak Linux pun."')
+            val.l3('Penta: "I am uninstalling my brain right now."')
+            val.l4('Status: [SOLVED] Certified OpenRC daemon lore.')
+        )
+    ) or else(
+    )
+
+    for case [[ == 4 ]] val.clue(
+        block.info(
+            val.title('Clue 4/6: Audio Files (.m4a) as Plugins (-p)')
+            val.l1('Exa:   "Wait... elipsie install -p eplates.m4a downloads a PIANO SONG?!"')
+            val.l2('Penta: "Yeah! -p preserves file extensions in /etc/elipsie/plugins/!"')
+            val.l3('Exa:   "A 157 BPM piano solo is officially a system plugin now."')
+            val.l4('Status: [SOLVED] Dual-track addons (.py) vs plugins (any file).')
+        )
+    ) or else(
+    )
+
+    for case [[ == 5 ]] val.clue(
+        block.info(
+            val.title('Clue 5/6: The "etet" Editor & ZZautounmask')
+            val.l1('Penta: "Why does etet save with ZZautounmask and quit with ZZnounmask?!"')
+            val.l2('Exa:   "And typing downArrow inserts a line, enter duplicates, > wipes all!"')
+            val.l3('Tetra: "OK one explanation for etet: I felt like it."')
+            val.l4('Status: [SOLVED] Zero Vim DNA — 100% pure impulse.')
+        )
+    ) or else(
+    )
+
+    for case [[ == 6 ]] val.clue(
+        block.info(
+            val.title('Clue 6/6: The S-Tier Programming Language Verdict')
+            val.l1('Exa:   "Remember when PowerShell got sudo mv\'d from S-Tier to C-Tier?"')
+            val.l2('Penta: "True S-Tier is Python, ElipsiE (...), and Bash."')
+            val.l3('Exa:   "Case closed. Now launch eplates and hit all 32 beats!"')
+            val.l4('Status: [CASE CLOSED] You are now an ElipsiE Lore Master.')
+        )
+    ) or else(
+    )
+
+    curses.clear()
+    curses.bar(0, '   epenta (U+2026) | Penta & Exa\'s ElipsiE Mystery Decoder   ')
+
+    curses.draw(2, 4, '=========================================================================')
+    curses.draw(3, 4, val.title)
+    curses.draw(4, 4, '=========================================================================')
+
+    curses.draw(6,  4, val.l1)
+    curses.draw(8,  4, val.l2)
+    curses.draw(10, 4, val.l3)
+    curses.draw(13, 4, val.l4)
+
+    curses.bar(16, '   [LEFT / A] Prev Clue    [RIGHT / D / ENTER] Next Clue    [Q] Quit   ')
+    curses.refresh()
+
+    curses.key()
+
+    for case [[ == 'RIGHT' ]] val.key(
+        +1 val.clue
+        for case [[ > 6 ]] val.clue( block.info( val.clue(1) ) ) or else( )
+    ) or else(
+    )
+    for case [[ == 'd' ]] val.key(
+        +1 val.clue
+        for case [[ > 6 ]] val.clue( block.info( val.clue(1) ) ) or else( )
+    ) or else(
+    )
+    for case [[ == 'ENTER' ]] val.key(
+        +1 val.clue
+        for case [[ > 6 ]] val.clue( block.info( val.clue(1) ) ) or else( )
+    ) or else(
+    )
+
+    for case [[ == 'LEFT' ]] val.key(
+        -1 val.clue
+        for case [[ < 1 ]] val.clue( block.info( val.clue(6) ) ) or else( )
+    ) or else(
+    )
+    for case [[ == 'a' ]] val.key(
+        -1 val.clue
+        for case [[ < 1 ]] val.clue( block.info( val.clue(6) ) ) or else( )
+    ) or else(
+    )
+
+    for case [[ == 'q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+    for case [[ == 'Q' ]] val.key(
+        -1 val.alive
+    ) or else(
+    )
+) or else (
+    curses.stop()
+) )
+
+pr('Case closed! Thanks for playing epenta (U+2026).')
