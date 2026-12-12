@@ -33,12 +33,15 @@ def beat_cmd(interp, stmt):
     frac = (el - ((w - 1) * beat_ms)) / beat_ms
     seq = [2, 1, 5, 4, 3]
     completed_safe = seq[(prev_w - 1) % 5]
-    tick = 1 if w > prev_w else 0
+    if w > prev_w:
+        interp.vars["prev_wave"] = w
+        if cur_plate != completed_safe:
+            interp.vars["alive"] = 0
+            interp.vars["hit"] = 1
     interp.vars["wave"] = w
     interp.vars["frac"] = round(frac, 4)
     interp.vars["safe"] = completed_safe
-    interp.vars["beat_tick"] = tick
-    interp.vars["hit"] = 1 if (tick == 1 and cur_plate != completed_safe) else 0
+
 
 def register(interp):
     interp.extensions["time.now("] = now
