@@ -5,9 +5,9 @@ import sys
 import urllib.request
 
 PKG_DIR = "/etc/elipsie/packages"
-PLUG_DIR = "/etc/elipsie/packages/plugins"
+PLUG_DIR = "/etc/elipsie/plugins"
 APP_DIR = "/usr/local/bin"
-BASE_URL = "https://raw.githubusercontent.com"
+BASE_URL = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/" + "packages/"
 
 
 def fetch_file(url, dest, executable=False):
@@ -19,17 +19,17 @@ def fetch_file(url, dest, executable=False):
 
 def install_pkg(name, mode="addon"):
     if mode == "plugin":
-        url = f"{BASE_URL}/plugins/{name}.py"
-        dest = os.path.join(PLUG_DIR, f"{name}.py")
+        url = BASE_URL + f"plugins/{name}"
+        dest = os.path.join(PLUG_DIR, name)
         fetch_file(url, dest, executable=False)
         print(f"Installed plugin '{name}' -> {dest}")
     elif mode == "elipsie":
-        url = f"{BASE_URL}/elipsie/{name}"
+        url = BASE_URL + f"elipsie/{name}"
         dest = os.path.join(APP_DIR, name)
         fetch_file(url, dest, executable=True)
         print(f"Installed ElipsiE app '{name}' -> {dest}")
     else:
-        url = f"{BASE_URL}/{name}.py"
+        url = BASE_URL + f"{name}.py"
         dest = os.path.join(PKG_DIR, f"{name}.py")
         fetch_file(url, dest, executable=False)
         print(f"Installed addon '{name}' -> {dest}")
@@ -37,7 +37,7 @@ def install_pkg(name, mode="addon"):
 
 def deinst_pkg(name, mode="addon"):
     if mode == "plugin":
-        dest = os.path.join(PLUG_DIR, f"{name}.py")
+        dest = os.path.join(PLUG_DIR, name)
     elif mode == "elipsie":
         dest = os.path.join(APP_DIR, name)
     else:
@@ -57,8 +57,9 @@ def update_all(mode="all"):
                 install_pkg(fname[:-3], "addon")
     if mode in ("all", "plugin") and os.path.isdir(PLUG_DIR):
         for fname in sorted(os.listdir(PLUG_DIR)):
-            if fname.endswith(".py"):
-                install_pkg(fname[:-3], "plugin")
+            fpath = os.path.join(PLUG_DIR, fname)
+            if os.path.isfile(fpath):
+                install_pkg(fname, "plugin")
     if mode in ("all", "elipsie") and os.path.isdir(APP_DIR):
         for fname in sorted(os.listdir(APP_DIR)):
             fpath = os.path.join(APP_DIR, fname)
@@ -84,17 +85,16 @@ class ElipsiE:
         self.load_addons()
 
     def load_addons(self):
-        for folder in (PKG_DIR, PLUG_DIR):
-            if not os.path.isdir(folder):
-                continue
-            for fname in sorted(os.listdir(folder)):
-                if fname.endswith(".py"):
-                    path = os.path.join(folder, fname)
-                    ns = {}
-                    with open(path, "r", encoding="utf-8") as f:
-                        exec(f.read(), ns)
-                    if "register" in ns:
-                        ns["register"](self)
+        if not os.path.isdir(PKG_DIR):
+            return
+        for fname in sorted(os.listdir(PKG_DIR)):
+            if fname.endswith(".py"):
+                path = os.path.join(PKG_DIR, fname)
+                ns = {}
+                with open(path, "r", encoding="utf-8") as f:
+                    exec(f.read(), ns)
+                if "register" in ns:
+                    ns["register"](self)
 
     def emit(self, text):
         print(text)
@@ -155,9 +155,8 @@ class ElipsiE:
                 continue
             if dep.startswith("plugins/"):
                 pname = dep.split("/", 1)[1]
-                if not os.path.exists(os.path.join(PLUG_DIR, f"{pname}.py")):
+                if not os.path.exists(os.path.join(PLUG_DIR, pname)):
                     install_pkg(pname, "plugin")
-                    reloaded = True
             else:
                 if not os.path.exists(os.path.join(PKG_DIR, f"{dep}.py")):
                     install_pkg(dep, "addon")
