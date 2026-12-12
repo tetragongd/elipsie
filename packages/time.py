@@ -20,15 +20,19 @@ def beat_cmd(interp, stmt):
     t0 = int(interp.val(t0_s))
     bpm = float(interp.val(bpm_s))
     prev_w = int(interp.val(prev_s))
+    w_cols = int(interp.vars.get("cols", 80))
+    end_x = max(26, w_cols - 6)
+    span = end_x - 6
     now_ms = int(time.monotonic() * 1000)
     el = max(0, now_ms - t0)
     beat_ms = 60000.0 / bpm
     w = int(el // beat_ms) + 1
     frac = el - ((w - 1) * beat_ms)
-    x = max(6, min(26, int(26 - (frac / beat_ms) * 20)))
+    x = max(6, min(end_x, int(end_x - (frac / beat_ms) * span)))
     interp.vars["wave"] = w
     interp.vars["obsx"] = x
     interp.vars["beat_tick"] = 1 if w > prev_w else 0
+
 
 def register(interp):
     interp.extensions["time.now("] = now
