@@ -55,6 +55,45 @@ def text_cmd(interp, stmt):
         except Exception:
             pass
 
+def prompt_cmd(interp, stmt):
+    if _stdscr is None:
+        interp.vars["prompt"] = ""
+        interp.vars["input"] = ""
+        return
+    inner = stmt[len("curses.prompt("):-1].strip()
+    parts = [x.strip() for x in inner.split(",", 2)]
+    h, cols = _stdscr.getmaxyx()
+    if len(parts) == 3:
+        y = int(interp.val(parts[0]))
+        x = int(interp.val(parts[1]))
+        label = str(interp.val(parts[2]))
+    else:
+        y = max(0, h - 1)
+        x = 0
+        label = str(interp.val(parts[0])) if parts[0] else ":"
+    try:
+        _stdscr.timeout(-1)
+        _stdscr.move(y, x)
+        _stdscr.clrtoeol()
+        _stdscr.addnstr(y, x, label, max(0, cols - x - 1))
+        curses.echo()
+        try:
+            curses.curs_set(1)
+        except Exception:
+            pass
+        raw = _stdscr.getstr(y, min(cols - 1, x + len(label)), max(1, cols - x - len(label) - 1))
+        res = raw.decode("utf-8", errors="replace")
+    except Exception:
+        res = ""
+    finally:
+        curses.noecho()
+        try:
+            curses.curs_set(0)
+        except Exception:
+            pass
+    interp.vars["prompt"] = res
+    interp.vars["input"] = res
+
 def key_cmd(interp, stmt):
     if _stdscr is None:
         interp.vars["key"] = ""
@@ -127,5 +166,6 @@ def register(interp):
     interp.extensions["curses.refresh("] = refresh_cmd
     interp.extensions["curses.timeout("] = timeout_cmd
     interp.extensions["curses.text("] = text_cmd
+    interp.extensions["curses.prompt("] = prompt_cmd
     interp.extensions["curses.key("] = key_cmd
     interp.extensions["curses.highway("] = highway_cmd
