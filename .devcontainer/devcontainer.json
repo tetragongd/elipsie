@@ -1,0 +1,7 @@
+{
+  "name": "ElipsiE (U+2026) Club Shell",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y ffmpeg && sudo install -m 755 interpreter.py /usr/local/bin/elipsie && sudo mkdir -p /etc/elipsie/packages /etc/elipsie/plugins /script && sudo cp packages/*.py /etc/elipsie/packages/ && sudo cp -r packages/elipsie/* /script/ 2>/dev/null || true && sudo cp plugins/* /etc/elipsie/plugins/ 2>/dev/null || true && sudo chmod +x /script/* 2>/dev/null || true",
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/script"
+  }
+}
