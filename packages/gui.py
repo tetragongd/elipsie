@@ -130,10 +130,10 @@ def checkbox_cmd(interp, stmt):
     y = int(interp.val(parts[1]))
     x = int(interp.val(parts[2]))
     label = str(interp.val(parts[3]))
-    if len(parts) > 4:
-        checked = int(interp.val(parts[4])) != 0
-    else:
-        checked = int(interp.vars.get(cb_id, 0)) != 0
+    if cb_id not in interp.vars and len(parts) > 4:
+        raw = str(interp.val(parts[4])).strip()
+        interp.vars[cb_id] = 1 if raw in ("1", "True", "true") else 0
+    checked = str(interp.vars.get(cb_id, 0)).strip() in ("1", "True", "true")
     interp.vars[cb_id] = 1 if checked else 0
     mark = "X" if checked else " "
     box = f"[{mark}] {label}"
@@ -168,7 +168,7 @@ def poll_cmd(interp, stmt):
                     return
             for cb_id, cy, cx1, cx2 in _checkboxes:
                 if my == cy and cx1 <= mx <= cx2:
-                    cur = int(interp.vars.get(cb_id, 0))
+                    cur = str(interp.vars.get(cb_id, 0)).strip() in ("1", "True", "true")
                     interp.vars[cb_id] = 0 if cur else 1
                     interp.vars["clicked"] = cb_id
                     return
@@ -201,4 +201,3 @@ def register(interp):
     interp.extensions["gui.button("] = button_cmd
     interp.extensions["gui.checkbox("] = checkbox_cmd
     interp.extensions["gui.poll("] = poll_cmd
-
