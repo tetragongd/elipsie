@@ -48,9 +48,8 @@ def highway_cmd(interp, stmt):
     w = int(interp.val(w_s))
     frac = float(interp.val(frac_s))
     player_plate = int(interp.val(p_s))
-    chart_raw = str(interp.vars.get("chart", "")).strip()
-    custom_seq = [int(ch) for ch in chart_raw[:32]] if (len(chart_raw) >= 32 and chart_raw.isdigit()) else None
-    default_seq = [2, 1, 5, 4, 3]
+    start_beat = int(interp.vars.get("start_beat", 1))
+    max_beat = start_beat + 31
     h, cols = _stdscr.getmaxyx()
     end_x = max(26, cols - 6)
     step = 20
@@ -58,6 +57,12 @@ def highway_cmd(interp, stmt):
     usable_h = max(15, h - 5)
     step_y = max(3, usable_h // 5)
     fullplate = "=" * max(10, cols - 8)
+
+    def safe_for(beat_num):
+        if beat_num >= 354:
+            return [3, 4, 5, 1, 2][(beat_num - 354) % 5]
+        return [2, 1, 5, 4, 3][(beat_num - 1) % 5]
+
     for lane in range(1, 6):
         lane_y = 2 + (lane - 1) * step_y
         plate_y = lane_y + 1
@@ -65,18 +70,18 @@ def highway_cmd(interp, stmt):
             _stdscr.addnstr(plate_y, 4, fullplate, max(0, cols - 5))
             for idx in range(max_waves):
                 wn = w + idx
-                if wn > 32:
+                if wn > max_beat:
                     break
                 x = int(6 + (idx + (1.0 - frac)) * step)
                 if 6 <= x <= end_x - 2:
-                    safe_lane = custom_seq[wn - 1] if custom_seq else default_seq[(wn - 1) % 5]
-                    if lane != safe_lane:
+                    if lane != safe_for(wn):
                         glyph = "##" if idx == 0 else "[]"
                         _stdscr.addnstr(plate_y, x, glyph, 2)
             if lane == player_plate:
                 _stdscr.addnstr(plate_y, 6, "@", 1)
         except Exception:
             pass
+
 
 
 def draw_cmd(interp, stmt):
