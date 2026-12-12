@@ -16,7 +16,9 @@ def sleep_cmd(interp, stmt):
 
 def beat_cmd(interp, stmt):
     inner = stmt[len("time.beat("):-1]
-    t0_s, bpm_s, prev_s = [x.strip() for x in inner.split(",", 2)]
+    parts = [x.strip() for x in inner.split(",")]
+    t0_s, bpm_s, prev_s = parts[0], parts[1], parts[2]
+    chart_raw = str(interp.val(parts[3])).strip() if len(parts) > 3 else str(interp.vars.get("chart", "")).strip()
     t0_raw = str(interp.val(t0_s)).strip()
     if t0_raw.isdigit():
         t0 = int(t0_raw)
@@ -31,8 +33,12 @@ def beat_cmd(interp, stmt):
     beat_ms = 60000.0 / bpm
     w = int(el // beat_ms) + 1
     frac = (el - ((w - 1) * beat_ms)) / beat_ms
-    seq = [2, 1, 5, 4, 3]
-    completed_safe = seq[(prev_w - 1) % 5]
+    if len(chart_raw) >= 32 and chart_raw.isdigit():
+        seq = [int(ch) for ch in chart_raw[:32]]
+        completed_safe = seq[min(31, max(0, prev_w - 1))]
+    else:
+        seq = [2, 1, 5, 4, 3]
+        completed_safe = seq[(prev_w - 1) % 5]
     if w > prev_w:
         interp.vars["prev_wave"] = w
         if cur_plate != completed_safe:
@@ -41,6 +47,7 @@ def beat_cmd(interp, stmt):
     interp.vars["wave"] = w
     interp.vars["frac"] = round(frac, 4)
     interp.vars["safe"] = completed_safe
+
 
 
 def register(interp):
