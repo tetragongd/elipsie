@@ -72,6 +72,10 @@ def drawfile_cmd(interp, stmt):
         except Exception:
             pass
 
+def erase_cmd(interp, stmt):
+    if _stdscr:
+        _stdscr.erase()
+
 def bar_cmd(interp, stmt):
     inner = stmt[len("curses.bar("):-1]
     r_s, t_s = [x.strip() for x in inner.split(",", 1)]
@@ -125,3 +129,4 @@ def register(interp):
     interp.extensions["curses.drawfile("] = drawfile_cmd
     interp.extensions["curses.bar("] = bar_cmd
     interp.extensions["curses.key("] = key_cmd
+    interp.extensions["curses.erase("] = erase_cmd
