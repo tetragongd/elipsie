@@ -86,15 +86,17 @@ def erase_cmd(interp, stmt):
 def bar_cmd(interp, stmt):
     inner = stmt[len("curses.bar("):-1]
     r_s, t_s = [x.strip() for x in inner.split(",", 1)]
-    r = int(interp.val(r_s))
-    txt = str(interp.val(t_s))
+    r_val = str(interp.val(r_s)).strip()
     if _stdscr:
         try:
             h, w = _stdscr.getmaxyx()
+            r = int(r_val) if r_val.isdigit() else max(0, h - 1)
+            txt = str(interp.val(t_s))
             if 0 <= r < h:
                 _stdscr.addnstr(r, 0, txt.ljust(w), max(0, w - 1), curses.A_REVERSE)
         except Exception:
             pass
+
 
 def key_cmd(interp, stmt):
     if not _stdscr:
