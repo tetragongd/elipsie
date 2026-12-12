@@ -1,344 +1,329 @@
 #!/usr/bin/env python3
-import sys
 import os
 import re
-import operator
+import sys
 import urllib.request
-import importlib.util
 
 PKG_DIR = "/etc/elipsie/packages"
-BIN_DIR = "/usr/local/bin"
-REPO_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages"
-ELIPSIE_RAW = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/packages/elipsie"
+PLUG_DIR = "/etc/elipsie/packages/plugins"
+APP_DIR = "/usr/local/bin"
+BASE_URL = "https://githubusercontent.com"
 
-OPS = {
-    "==": operator.eq,
-    "!=": operator.ne,
-    "<": operator.lt,
-    "<=": operator.le,
-    ">": operator.gt,
-    ">=": operator.ge,
-}
 
-def parse_lit(s):
-    s = s.strip()
-    if (s.startswith("'") and s.endswith("'")) or (s.startswith('"') and s.endswith('"')):
-        return s[1:-1]
-    if re.fullmatch(r"-?\d+", s):
-        return int(s)
-    if re.fullmatch(r"-?\d+\.\d+", s):
-        return float(s)
-    return s
+def fetch_file(url, dest, executable=False):
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    urllib.request.urlretrieve(url, dest)
+    if executable:
+        os.chmod(dest, 0o755)
 
-def strip_comments(src):
-    return re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
 
-def split_blocks(src):
-    out, buf, depth = [], [], 0
-    for line in src.splitlines():
-        s = line.strip()
-        if not s and depth == 0:
-            continue
-        buf.append(line)
-        depth += s.count("(") - s.count(")")
-        if depth <= 0:
-            out.append("\n".join(buf).strip())
-            buf, depth = [], 0
-    if buf:
-        out.append("\n".join(buf).strip())
-    return out
+def install_pkg(name, mode="addon"):
+    if mode == "plugin":
+        url = f"{BASE_URL}/plugins/{name}.py"
+        dest = os.path.join(PLUG_DIR, f"{name}.py")
+        fetch_file(url, dest, executable=False)
+        print(f"Installed plugin '{name}' -> {dest}")
+    elif mode == "elipsie":
+        url = f"{BASE_URL}/elipsie/{name}"
+        dest = os.path.join(APP_DIR, name)
+        fetch_file(url, dest, executable=True)
+        print(f"Installed ElipsiE app '{name}' -> {dest}")
+    else:
+        url = f"{BASE_URL}/{name}.py"
+        dest = os.path.join(PKG_DIR, f"{name}.py")
+        fetch_file(url, dest, executable=False)
+        print(f"Installed addon '{name}' -> {dest}")
 
-def install_pkg(name, is_elipsie=False):
-    if not re.match(r"^[a-zA-Z0-9_-]+$", name):
-        print(f"[elipsie] Invalid package name: {name}")
-        return
-    if is_elipsie and name == "elipsie":
-        print("[elipsie] Refusing to overwrite core 'elipsie' binary.")
-        return
-    try:
-        if is_elipsie:
-            os.makedirs(BIN_DIR, exist_ok=True)
-            url = f"{ELIPSIE_RAW}/{name}"
-            dest = os.path.join(BIN_DIR, name)
-            urllib.request.urlretrieve(url, dest)
-            os.chmod(dest, 0o755)
-            print(f"[elipsie] Installed ElipsiE script '{name}' -> {dest}")
-        else:
-            os.makedirs(PKG_DIR, exist_ok=True)
-            url = f"{REPO_RAW}/{name}.py"
-            dest = os.path.join(PKG_DIR, f"{name}.py")
-            urllib.request.urlretrieve(url, dest)
-            print(f"[elipsie] Installed '{name}' -> {dest}")
-    except PermissionError:
-        flag = "-e " if is_elipsie else ""
-        print(f"[elipsie] Permission denied. Try: sudo elipsie install {flag}{name}")
-    except Exception as e:
-        print(f"[elipsie] Failed to install '{name}': {e}")
 
-def deinst_pkg(name, is_elipsie=False):
-    if is_elipsie and name == "elipsie":
-        print("[elipsie] Refusing to remove core 'elipsie' binary.")
-        return
-    dest = os.path.join(BIN_DIR, name) if is_elipsie else os.path.join(PKG_DIR, f"{name}.py")
+def deinst_pkg(name, mode="addon"):
+    if mode == "plugin":
+        dest = os.path.join(PLUG_DIR, f"{name}.py")
+    elif mode == "elipsie":
+        dest = os.path.join(APP_DIR, name)
+    else:
+        dest = os.path.join(PKG_DIR, f"{name}.py")
+
     if os.path.exists(dest):
-        try:
-            os.remove(dest)
-            print(f"[elipsie] Deinstalled '{name}'")
-        except PermissionError:
-            flag = "-e " if is_elipsie else ""
-            print(f"[elipsie] Permission denied. Try: sudo elipsie deinst {flag}{name}")
+        os.remove(dest)
+        print(f"Removed '{name}' ({dest})")
     else:
-        print(f"[elipsie] Package '{name}' is not installed.")
+        print(f"Not installed: {dest}")
 
-def _installed_elipsie_scripts():
-    if not os.path.isdir(BIN_DIR):
-        return []
-    found = []
-    for fname in sorted(os.listdir(BIN_DIR)):
-        if fname == "elipsie":
-            continue
-        path = os.path.join(BIN_DIR, fname)
-        if os.path.isfile(path):
-            try:
-                with open(path, "r", encoding="utf-8", errors="ignore") as f:
-                    if "elipsie" in f.readline():
-                        found.append(fname)
-            except Exception:
-                pass
-    return found
 
-def list_pkgs(is_elipsie=False):
-    if is_elipsie:
-        scripts = _installed_elipsie_scripts()
-        if not scripts:
-            print("[elipsie] No ElipsiE scripts installed in /usr/local/bin.")
-        else:
-            print(f"[elipsie] Installed ElipsiE scripts ({BIN_DIR}):")
-            for s in scripts:
-                print(f"  - {s}")
-        return
-
-    if not os.path.isdir(PKG_DIR):
-        print("[elipsie] No packages installed.")
-        return
-    pkgs = sorted(f[:-3] for f in os.listdir(PKG_DIR) if f.endswith(".py"))
-    if not pkgs:
-        print("[elipsie] No packages installed.")
-    else:
-        print(f"[elipsie] Installed packages ({PKG_DIR}):")
-        for p in pkgs:
-            print(f"  - {p}")
-
-def update_pkgs(name=None, is_elipsie=False):
-    if name:
-        dest = os.path.join(BIN_DIR, name) if is_elipsie else os.path.join(PKG_DIR, f"{name}.py")
-        if not os.path.exists(dest):
-            print(f"[elipsie] Package '{name}' is not installed.")
-            return
-        deinst_pkg(name, is_elipsie)
-        install_pkg(name, is_elipsie)
-        return
-
-    if is_elipsie:
-        scripts = _installed_elipsie_scripts()
-        if not scripts:
-            print("[elipsie] No ElipsiE scripts installed in /usr/local/bin.")
-            return
-        for s in scripts:
-            deinst_pkg(s, True)
-            install_pkg(s, True)
-        return
-
-    if not os.path.isdir(PKG_DIR):
-        print("[elipsie] No packages installed.")
-        return
-    pkgs = sorted(f[:-3] for f in os.listdir(PKG_DIR) if f.endswith(".py"))
-    if not pkgs:
-        print("[elipsie] No packages installed.")
-        return
-    for p in pkgs:
-        deinst_pkg(p, False)
-        install_pkg(p, False)
-
-class ElipsiE:
-    def __init__(self, args=None):
-        self.vars = {}
-        self.funcs = {}
-        self.out_buf = None
-        self.extensions = {}
-        args = args or []
-        self.vars["argc"] = len(args)
-        for i, a in enumerate(args, 1):
-            self.vars[f"arg{i}"] = parse_lit(a)
-        self.load_packages()
-
-    def load_packages(self):
-        if not os.path.isdir(PKG_DIR):
-            return
+def update_all(mode="all"):
+    if mode in ("all", "addon") and os.path.isdir(PKG_DIR):
         for fname in sorted(os.listdir(PKG_DIR)):
             if fname.endswith(".py"):
-                path = os.path.join(PKG_DIR, fname)
-                spec = importlib.util.spec_from_file_location(f"elipsie_pkg_{fname[:-3]}", path)
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                if hasattr(mod, "register"):
-                    mod.register(self)
+                install_pkg(fname[:-3], "addon")
+    if mode in ("all", "plugin") and os.path.isdir(PLUG_DIR):
+        for fname in sorted(os.listdir(PLUG_DIR)):
+            if fname.endswith(".py"):
+                install_pkg(fname[:-3], "plugin")
+    if mode in ("all", "elipsie") and os.path.isdir(APP_DIR):
+        for fname in sorted(os.listdir(APP_DIR)):
+            fpath = os.path.join(APP_DIR, fname)
+            if os.path.isfile(fpath):
+                try:
+                    with open(fpath, "rb") as f:
+                        first_line = f.readline()
+                    if b"elipsie" in first_line:
+                        install_pkg(fname, "elipsie")
+                except Exception:
+                    pass
+
+
+class ElipsiE:
+    def __init__(self, script_args=None):
+        self.vars = {}
+        self.fns = {}
+        self.extensions = {}
+        script_args = script_args or []
+        self.vars["argc"] = len(script_args)
+        for idx, arg in enumerate(script_args, start=1):
+            self.vars[f"arg{idx}"] = arg
+        self.load_addons()
+
+    def load_addons(self):
+        for folder in (PKG_DIR, PLUG_DIR):
+            if not os.path.isdir(folder):
+                continue
+            for fname in sorted(os.listdir(folder)):
+                if fname.endswith(".py"):
+                    path = os.path.join(folder, fname)
+                    ns = {}
+                    with open(path, "r", encoding="utf-8") as f:
+                        exec(f.read(), ns)
+                    if "register" in ns:
+                        ns["register"](self)
+
+    def emit(self, text):
+        print(text)
 
     def val(self, expr):
         expr = expr.strip()
+        if (expr.startswith("'") and expr.endswith("'")) or (
+            expr.startswith('"') and expr.endswith('"')
+        ):
+            return expr[1:-1]
         if expr.startswith("val."):
             return self.vars.get(expr[4:], "")
-        return parse_lit(expr)
-
-    def cond(self, left, cexpr):
-        m = re.match(r"^\[\[\s*(==|!=|<=|>=|<|>)\s*(.+?)\s*\]\]$", cexpr.strip())
-        if not m:
-            return False
-        op, rhs = m.group(1), self.val(m.group(2))
         try:
-            return OPS[op](left, rhs)
-        except TypeError:
-            return OPS[op](str(left), str(rhs))
+            if "." in expr:
+                return float(expr)
+            return int(expr)
+        except ValueError:
+            return expr
 
-    def emit(self, text):
-        if self.out_buf is not None:
-            self.out_buf.append(str(text))
-        else:
-            print(text)
+    def eval_cond(self, op, lhs, rhs):
+        a = self.val(lhs)
+        b = self.val(rhs)
+        try:
+            fa, fb = float(a), float(b)
+            if op == "==":
+                return fa == fb
+            if op == "!=":
+                return fa != fb
+            if op == "<":
+                return fa < fb
+            if op == ">":
+                return fa > fb
+            if op == "<=":
+                return fa <= fb
+            if op == ">=":
+                return fa >= fb
+        except (ValueError, TypeError):
+            sa, sb = str(a), str(b)
+            if op == "==":
+                return sa == sb
+            if op == "!=":
+                return sa != sb
+            if op == "<":
+                return sa < sb
+            if op == ">":
+                return sa > sb
+            if op == "<=":
+                return sa <= sb
+            if op == ">=":
+                return sa >= sb
+        return False
 
-    def run(self, src):
-        for stmt in split_blocks(strip_comments(src)):
-            self.step(stmt)
+    def ensure_dependencies(self, block_body):
+        reloaded = False
+        for raw in block_body.splitlines():
+            dep = raw.strip()
+            if not dep or dep.startswith("/*"):
+                continue
+            if dep.startswith("plugins/"):
+                pname = dep.split("/", 1)[1]
+                if not os.path.exists(os.path.join(PLUG_DIR, f"{pname}.py")):
+                    install_pkg(pname, "plugin")
+                    reloaded = True
+            else:
+                if not os.path.exists(os.path.join(PKG_DIR, f"{dep}.py")):
+                    install_pkg(dep, "addon")
+                    reloaded = True
+        if reloaded:
+            self.load_addons()
 
-    def step(self, s):
-        s = s.strip()
-        if not s:
+    def split_statements(self, code):
+        code = re.sub(r"/\*.*?\*/", "", code, flags=re.DOTALL)
+        stmts = []
+        buf = []
+        depth = 0
+        in_quote = None
+        i = 0
+        while i < len(code):
+            ch = code[i]
+            if in_quote:
+                buf.append(ch)
+                if ch == "\\" and i + 1 < len(code):
+                    i += 1
+                    buf.append(code[i])
+                elif ch == in_quote:
+                    in_quote = None
+            else:
+                if ch in ("'", '"'):
+                    in_quote = ch
+                    buf.append(ch)
+                elif ch == "(":
+                    depth += 1
+                    buf.append(ch)
+                elif ch == ")":
+                    depth = max(0, depth - 1)
+                    buf.append(ch)
+                elif ch == "\n" and depth == 0:
+                    line = "".join(buf).strip()
+                    if line:
+                        stmts.append(line)
+                    buf = []
+                else:
+                    buf.append(ch)
+            i += 1
+        tail = "".join(buf).strip()
+        if tail:
+            stmts.append(tail)
+        return stmts
+
+    def run(self, code):
+        for stmt in self.split_statements(code):
+            self.exec_stmt(stmt)
+
+    def exec_stmt(self, stmt):
+        stmt = stmt.strip()
+        if not stmt or stmt.startswith("#!"):
             return
 
-        # 1. Installed ElipsiE Package Extensions
-        for prefix, handler in self.extensions.items():
-            if s.startswith(prefix):
-                handler(self, s)
+        if stmt.startswith("block.dependencies(") and stmt.endswith(")"):
+            self.ensure_dependencies(stmt[len("block.dependencies(") : -1])
+            return
+
+        if stmt.startswith("block.info(") and stmt.endswith(")"):
+            inner = stmt[len("block.info(") : -1]
+            for line in self.split_statements(inner):
+                m = re.match(r"^val\.([A-Za-z0-9_]+)\((.*)\)$", line, re.DOTALL)
+                if m:
+                    self.vars[m.group(1)] = self.val(m.group(2))
+            return
+
+        if stmt.startswith("pr(") and stmt.endswith(")"):
+            self.emit(self.val(stmt[3:-1]))
+            return
+
+        m_math = re.match(r"^([+-])(\d+(?:\.\d+)?)\s+val\.([A-Za-z0-9_]+)$", stmt)
+        if m_math:
+            sign, num_s, var_name = m_math.groups()
+            num = float(num_s) if "." in num_s else int(num_s)
+            cur = self.vars.get(var_name, 0)
+            try:
+                cur = float(cur) if isinstance(cur, str) and "." in cur else int(cur)
+            except (ValueError, TypeError):
+                cur = 0
+            self.vars[var_name] = cur + num if sign == "+" else cur - num
+            return
+
+        m_case = re.match(
+            r"^for case \[\[\s*(==|!=|<=|>=|<|>)\s*(.*?)\s*\]\]\s*(val\.[A-Za-z0-9_]+)\((.*)\)\s*or else\((.*)\)$",
+            stmt,
+            re.DOTALL,
+        )
+        if m_case:
+            op, rhs, lhs, true_body, false_body = m_case.groups()
+            if self.eval_cond(op, lhs, rhs):
+                self.run(true_body)
+            else:
+                self.run(false_body)
+            return
+
+        m_while = re.match(
+            r"^while\(\s*(val\.[A-Za-z0-9_]+)\(\s*\)\s*\[\[\s*(==|!=|<=|>=|<|>)\s*(.*?)\s*\]\]\s*\((.*)\)\s*or else\s*\((.*)\)\s*\)$",
+            stmt,
+            re.DOTALL,
+        )
+        if m_while:
+            lhs, op, rhs, loop_body, exit_body = m_while.groups()
+            while self.eval_cond(op, lhs, rhs):
+                self.run(loop_body)
+            self.run(exit_body)
+            return
+
+        for prefix, fn in self.extensions.items():
+            if stmt.startswith(prefix):
+                fn(self, stmt)
                 return
 
-        # 2. block.info( ... )
-        if s.startswith("block.info("):
-            inner = re.sub(r"\r?\n\s*\)\s*$", "", re.sub(r"^block\.info\(\s*", "", s))
-            for k, v in re.findall(r"val\.([a-zA-Z_]\w*)\(\s*([^)]*?)\s*\)", inner, re.DOTALL):
-                self.vars[k] = self.val(v)
-            return
 
-        # 3. Prefix math: +1 val.x / -1 val.x
-        m = re.match(r"^([+-]\d+)\s+val\.([a-zA-Z_]\w*)$", s)
-        if m:
-            delta, k = int(m.group(1)), m.group(2)
-            cur = self.vars.get(k, 0)
-            self.vars[k] = (cur if isinstance(cur, (int, float)) else 0) + delta
-            return
+def parse_mode_and_name(args):
+    if len(args) >= 2 and args[0] in ("-p", "--plugin"):
+        return "plugin", args[1]
+    if len(args) >= 2 and args[0] in ("-e", "--elipsie"):
+        return "elipsie", args[1]
+    return "addon", args[0]
 
-        # 4. pr(...)
-        if s.startswith("pr(") and s.endswith(")"):
-            inner = s[3:-1].strip()
-            self.emit(self.val(inner))
-            return
-
-        # 5. fn(name ... )
-        if s.startswith("fn("):
-            m = re.match(r"^fn\(\s*([a-zA-Z_]\w*)\s*\n(.*)\)$", s, re.DOTALL)
-            if m:
-                self.funcs[m.group(1)] = m.group(2)
-            return
-
-        # 6. fn.call(name > for case [[ ... ]] ... or else ... )
-        if s.startswith("fn.call("):
-            m = re.match(
-                r"^fn\.call\(\s*([a-zA-Z_]\w*)\s*>\s*for\s+case\s+(\[\[.*?\]\])\s*(.*?)\s*or\s+else\s*(.*)\)$",
-                s,
-                re.DOTALL,
-            )
-            if m:
-                fname, cexpr, if_body, else_body = m.groups()
-                prev_buf = self.out_buf
-                self.out_buf = []
-                self.run(self.funcs.get(fname, ""))
-                captured = "\n".join(self.out_buf)
-                self.out_buf = prev_buf
-                res = parse_lit(captured)
-                self.run(if_body if self.cond(res, cexpr) else else_body)
-            return
-
-        # 7. while( val.x( ) [[ ... ]] ( ... ) or else ( ... ) )
-        if s.startswith("while("):
-            m = re.match(
-                r"^while\(\s*val\.([a-zA-Z_]\w*)\(\s*\)\s*(\[\[.*?\]\])\s*\((.*)\)\s*or\s+else\s*\((.*)\)\s*\)$",
-                s,
-                re.DOTALL,
-            )
-            if m:
-                k, cexpr, body, else_body = m.groups()
-                while self.cond(self.vars.get(k, ""), cexpr):
-                    self.run(body)
-                self.run(else_body)
-                return
-            m2 = re.match(
-                r"^while\(\s*val\.([a-zA-Z_]\w*)\(\s*\)\s*(\[\[.*?\]\])\s*\((.*)\)\s*\)$",
-                s,
-                re.DOTALL,
-            )
-            if m2:
-                k, cexpr, body = m2.groups()
-                while self.cond(self.vars.get(k, ""), cexpr):
-                    self.run(body)
-                return
-        # 8. for case [[ ... ]] val.x( ... ) or else( ... )
-        if s.startswith("for case"):
-            m = re.match(
-                r"^for\s+case\s+(\[\[.*?\]\])\s*val\.([a-zA-Z_]\w*)\((.*)\)\s*or\s+else\s*\((.*)\)$",
-                s,
-                re.DOTALL,
-            )
-            if m:
-                cexpr, k, if_body, else_body = m.groups()
-                self.run(if_body if self.cond(self.vars.get(k, ""), cexpr) else else_body)
-                return
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: elipsie <script> [args...] | -i '<code>' | install [-e] <pkg> | deinst [-e] <pkg> | update [-e] [pkg] | list [-e]")
-        sys.exit(1)
-
-    cmd = sys.argv[1]
-
-    if cmd in ("install", "deinst", "update", "list"):
-        rest = sys.argv[2:]
-        is_elipsie = False
-        if rest and rest[0] in ("-e", "--elipsie"):
-            is_elipsie = True
-            rest = rest[1:]
-
-        if cmd == "install" and rest:
-            install_pkg(rest[0], is_elipsie)
-            return
-        if cmd == "deinst" and rest:
-            deinst_pkg(rest[0], is_elipsie)
-            return
-        if cmd == "update":
-            update_pkgs(rest[0] if rest else None, is_elipsie)
-            return
-        if cmd == "list":
-            list_pkgs(is_elipsie)
-            return
-
-    if cmd == "-i":
-        code = sys.argv[2] if len(sys.argv) >= 3 else ""
-        ElipsiE(sys.argv[3:]).run(code)
+    args = sys.argv[1:]
+    if not args:
+        print("ElipsiE (U+2026) | Usage: elipsie <script> | -i <code> | install/update/deinst [-p|-e] <name>")
         return
 
-    with open(cmd, "r", encoding="utf-8") as f:
-        src = f.read()
-    if src.startswith("#!"):
-        src = src.split("\n", 1)[1] if "\n" in src else ""
-    ElipsiE(sys.argv[2:]).run(src)
+    cmd = args[0]
+    if cmd == "-i" and len(args) >= 2:
+        interp = ElipsiE(args[2:])
+        interp.run(args[1])
+        return
+
+    if cmd == "install" and len(args) >= 2:
+        mode, name = parse_mode_and_name(args[1:])
+        install_pkg(name, mode)
+        return
+
+    if cmd == "deinst" and len(args) >= 2:
+        mode, name = parse_mode_and_name(args[1:])
+        deinst_pkg(name, mode)
+        return
+    if cmd == "update":
+        if len(args) == 1:
+            update_all("all")
+        elif args[1] in ("-p", "--plugin"):
+            if len(args) >= 3:
+                install_pkg(args[2], "plugin")
+            else:
+                update_all("plugin")
+        elif args[1] in ("-e", "--elipsie"):
+            if len(args) >= 3:
+                install_pkg(args[2], "elipsie")
+            else:
+                update_all("elipsie")
+        else:
+            install_pkg(args[1], "addon")
+        return
+
+    script_path = args[0]
+    with open(script_path, "r", encoding="utf-8") as f:
+        code = f.read()
+    interp = ElipsiE(args[1:])
+    interp.run(code)
+
 
 if __name__ == "__main__":
     main()
