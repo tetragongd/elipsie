@@ -69,3 +69,4 @@ def register(interp):
     interp.extensions["time.elapsed("] = elapsed_cmd
     interp.extensions["time.sleep("] = sleep_cmd
     interp.extensions["time.beat("] = beat_cmd
+    interp.extensions["time.seek_beat("] = seek_beat_cmd
