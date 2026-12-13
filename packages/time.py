@@ -4,6 +4,19 @@ def now_cmd(interp, stmt):
     t0 = int(time.monotonic() * 1000)
     interp.vars["t0"] = t0
 
+def seek_beat_cmd(interp, stmt):
+    inner = stmt[len("time.seek_beat("):-1]
+    beat_s, bpm_s = [x.strip() for x in inner.split(",", 1)]
+    b = max(1, int(interp.val(beat_s)))
+    bpm = float(interp.val(bpm_s))
+    offset_sec = (b - 1) * (60.0 / bpm)
+    offset_ms = int(round(offset_sec * 1000.0))
+    now_ms = int(time.monotonic() * 1000)
+    interp.vars["t0"] = now_ms - offset_ms
+    interp.vars["wave"] = b
+    interp.vars["prev_wave"] = b
+    interp.vars["seek_sec"] = f"{offset_sec:.3f}"
+
 def elapsed_cmd(interp, stmt):
     inner = stmt[len("time.elapsed("):-1].strip()
     t0 = int(interp.val(inner))
