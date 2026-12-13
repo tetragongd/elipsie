@@ -16,14 +16,14 @@ def seek_beat_cmd(interp, stmt):
     interp.vars["wave"] = b
     interp.vars["prev_wave"] = b
     interp.vars["seek_sec"] = f"{offset_sec:.3f}"
-    # Set starting plate so Beat b doesn't instant-kill on frame 1
     safe_seq = [2, 1, 5, 4, 3]
     interp.vars["plate"] = safe_seq[(b - 1) % 5]
-    # Prebuild complete /bin/sh command string for exec.cmd(val.ffplay_full)
+    audio_path = str(interp.vars.get("audio_file", "/home/tetragon4/platesfull.m4a"))
     interp.vars["ffplay_full"] = (
-        f"ffplay -nodisp -autoexit -ss {offset_sec:.3f} /home/tetragon4/plates.m4a "
+        f"ffplay -nodisp -autoexit -ss {offset_sec:.3f} {audio_path} "
         f">/dev/null 2>&1 & echo $! > /tmp/eplates_bgm.pid"
     )
+
 
 def elapsed_cmd(interp, stmt):
     inner = stmt[len("time.elapsed("):-1].strip()
