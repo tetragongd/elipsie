@@ -7,15 +7,21 @@ def now_cmd(interp, stmt):
 def seek_beat_cmd(interp, stmt):
     inner = stmt[len("time.seek_beat("):-1]
     beat_s, bpm_s = [x.strip() for x in inner.split(",", 1)]
-    b = max(1, int(interp.val(beat_s)))
+    raw_b = str(interp.val(beat_s)).strip()
+    b = max(1, int(raw_b)) if raw_b.isdigit() else 1
     bpm = float(interp.val(bpm_s))
     offset_sec = (b - 1) * (60.0 / bpm)
     offset_ms = int(round(offset_sec * 1000.0))
     now_ms = int(time.monotonic() * 1000)
     interp.vars["t0"] = now_ms - offset_ms
+    interp.vars["start_beat"] = b
     interp.vars["wave"] = b
     interp.vars["prev_wave"] = b
     interp.vars["seek_sec"] = f"{offset_sec:.3f}"
+    if int(interp.vars.get("full_mode", 0)) == 1:
+        interp.vars["max_beats"] = 578
+    else:
+        interp.vars["max_beats"] = b + 31
     safe_seq = [2, 1, 5, 4, 3]
     interp.vars["plate"] = safe_seq[(b - 1) % 5]
     audio_path = str(interp.vars.get("audio_file", "/home/tetragon4/platesfull.m4a"))
@@ -23,6 +29,7 @@ def seek_beat_cmd(interp, stmt):
         f"ffplay -nodisp -autoexit -ss {offset_sec:.3f} {audio_path} "
         f">/dev/null 2>&1 & echo $! > /tmp/eplates_bgm.pid"
     )
+
 
 
 def elapsed_cmd(interp, stmt):
