@@ -170,7 +170,7 @@ def highway_cmd(interp, stmt):
             _stdscr.addnstr(plate_y, 4, fullplate, max(0, cols - 5))
             for idx in range(max_waves):
                 wn = w + idx
-                if wn > 32:
+                if wn > int(interp.vars.get("max_beats", 32)):
                     break
                 x = int(6 + (idx + (1.0 - frac)) * step)
                 if 6 <= x <= end_x - 2:
