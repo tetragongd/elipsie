@@ -6,7 +6,7 @@ import urllib.request
 
 PKG_DIR = "/etc/elipsie/packages"
 PLUG_DIR = "/etc/elipsie/plugins"
-APP_DIR = "/usr/local/bin"
+APP_DIR = os.path.expanduser("~/.local/bin")
 BASE_URL = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/" + "packages/"
 
 
