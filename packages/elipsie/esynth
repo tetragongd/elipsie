@@ -1,0 +1,124 @@
+#!/usr/bin/env elipsie
+
+/* esynth - ElipsiE (…) Chiptune TUI Tracker (V -> ZZautounmask / ZZnounmask) */
+
+block.dependencies(
+    curses
+    tone
+)
+
+block.info(
+    val.alive(1)
+    val.cursor(0)
+    val.inst(1)
+    val.inst_name('SQUARE')
+    val.bpm(157)
+    val.grid_top('')
+    val.grid_notes('')
+    val.prompt('')
+    val.saved_path('')
+    val.key('')
+    val.status('Arrows: Move/Pitch | 1-4: Inst | Enter/E: Note | P: Play | V: Command')
+)
+
+tone.init()
+curses.start()
+curses.timeout(-1)
+
+while( val.alive(
+) [[ == 1 ]] (
+    curses.erase()
+    curses.bar(0, '   esynth [ElipsiE (…) Chiptune Tracker] | 157 BPM | V: Command Mode   ')
+
+    curses.draw(3, 4, 'Instrument:')
+    curses.draw(3, 17, val.inst_name)
+    curses.draw(3, 30, '[1] Square   [2] Saw   [3] Triangle   [4] Sine')
+
+    curses.draw(6, 4, 'Step:')
+    curses.draw(6, 11, val.grid_top)
+    curses.draw(7, 4, 'Note:')
+    curses.draw(7, 11, val.grid_notes)
+
+    curses.draw(10, 4, val.status)
+    curses.bar(12, '   [LEFT/RIGHT] Step   [UP/DOWN] Pitch   [E] Place/Hear   [P] Play All   [V] :Cmd   ')
+    curses.refresh()
+
+    curses.key()
+
+    for case [[ == 'LEFT' ]] val.key( tone.move(-1) ) or else()
+    for case [[ == 'a' ]] val.key( tone.move(-1) ) or else()
+    for case [[ == 'RIGHT' ]] val.key( tone.move(1) ) or else()
+    for case [[ == 'd' ]] val.key( tone.move(1) ) or else()
+
+    for case [[ == 'UP' ]] val.key( tone.pitch(1) ) or else()
+    for case [[ == 'w' ]] val.key( tone.pitch(1) ) or else()
+    for case [[ == 'DOWN' ]] val.key( tone.pitch(-1) ) or else()
+    for case [[ == 's' ]] val.key( tone.pitch(-1) ) or else()
+
+    /* Switch Instrument 1..4 */
+    for case [[ == '1' ]] val.key(
+        block.info( val.inst(1) )
+        tone.init()
+        tone.preview()
+    ) or else()
+    for case [[ == '2' ]] val.key(
+        block.info( val.inst(2) )
+        tone.init()
+        tone.preview()
+    ) or else()
+    for case [[ == '3' ]] val.key(
+        block.info( val.inst(3) )
+        tone.init()
+        tone.preview()
+    ) or else()
+    for case [[ == '4' ]] val.key(
+        block.info( val.inst(4) )
+        tone.init()
+        tone.preview()
+    ) or else()
+
+    /* Place / Preview Note (Enter = '10' or '13', plus 'e') */
+    for case [[ == '10' ]] val.key( tone.preview() ) or else()
+    for case [[ == '13' ]] val.key( tone.preview() ) or else()
+    for case [[ == 'e' ]] val.key( tone.preview() ) or else()
+
+    /* Play Full 16-Step Sequence ('p' or Space = ' ') */
+    for case [[ == 'p' ]] val.key(
+        tone.play()
+        block.info( val.status('Playing 16-step sequence at 157 BPM...') )
+    ) or else()
+    for case [[ == ' ' ]] val.key(
+        tone.play()
+        block.info( val.status('Playing 16-step sequence at 157 BPM...') )
+    ) or else()
+
+    /* Vim-style V Command Mode: ZZautounmask (Save & Exit) | ZZnounmask (Quit) */
+    for case [[ == 'v' ]] val.key(
+        curses.prompt(10, 4, ':')
+        for case [[ == 'ZZautounmask' ]] val.prompt(
+            curses.prompt(10, 4, 'Save WAV filename (e.g. plates_riff.wav): ')
+            tone.save(val.prompt)
+            block.info( val.alive(0) )
+        ) or else(
+            for case [[ == 'ZZnounmask' ]] val.prompt(
+                block.info(
+                    val.saved_path('')
+                    val.alive(0)
+                )
+            ) or else(
+                block.info( val.status('Unknown command (use ZZautounmask to save or ZZnounmask to quit)') )
+            )
+        )
+    ) or else()
+) or else (
+    curses.stop()
+) )
+
+curses.stop()
+
+for case [[ != '' ]] val.saved_path(
+    pr('Saved rendered WAV track to:')
+    pr(val.saved_path)
+) or else(
+    pr('Exited esynth without saving.')
+)
