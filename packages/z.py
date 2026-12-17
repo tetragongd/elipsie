@@ -4,7 +4,9 @@ import os
 import struct
 import zlib
 
-MAGIC = b"ZE01"
+def _get_magic(interp):
+    raw = str(interp.vars.get("magic", "ZE01")).strip() or "ZE01"
+    return raw.encode("utf-8")
 
 def _collect_entries(target):
     entries = []
@@ -33,6 +35,7 @@ def _collect_entries(target):
     return entries
 
 def pack_cmd(interp, stmt):
+    magic = _get_magic(interp)
     inner = stmt[len("z.pack("):-1]
     parts = [x.strip() for x in inner.split(",", 1)]
     src = str(interp.val(parts[0])).strip()
@@ -52,13 +55,14 @@ def pack_cmd(interp, stmt):
     crc = zlib.crc32(compressed) & 0xFFFFFFFF
 
     with open(out, "wb") as f:
-        f.write(MAGIC)
+        f.write(magic)
         f.write(struct.pack("<II", len(payload), crc))
         f.write(compressed)
 
     interp.vars["status"] = f"Archived {len(entries)} file(s) -> {out}"
 
 def unpack_cmd(interp, stmt):
+    magic = _get_magic(interp)
     inner = stmt[len("z.unpack("):-1]
     parts = [x.strip() for x in inner.split(",", 1)]
     arc = str(interp.val(parts[0])).strip()
@@ -71,8 +75,8 @@ def unpack_cmd(interp, stmt):
         return
 
     with open(arc, "rb") as f:
-        if f.read(4) != MAGIC:
-            interp.vars["status"] = "Error: Invalid .ze header."
+        if f.read(len(magic)) != magic:
+            interp.vars["status"] = f"Error: Invalid .ze header (expected {magic.decode('utf-8', errors='replace')})."
             return
         _, expected_crc = struct.unpack("<II", f.read(8))
         compressed = f.read()
