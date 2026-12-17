@@ -33,76 +33,52 @@ def _collect_entries(target):
     return entries
 
 def pack_cmd(interp, stmt):
-    inner = stmt[len("ze.pack("):-1]
-    out_s, src_s = [x.strip() for x in inner.split(",", 1)]
-    out_file = str(interp.val(out_s)).strip()
-    src_path = str(interp.val(src_s)).strip()
+    inner = stmt[len("z.pack("):-1]
+    parts = [x.strip() for x in inner.split(",", 1)]
+    src = str(interp.val(parts[0])).strip()
+    out = str(interp.val(parts[1])).strip() if len(parts) > 1 else ""
 
-    if not out_file or not src_path:
-        print("Usage: ze pack <archive.ze> <file_or_folder>")
+    if not src or not os.path.exists(src):
+        interp.vars["status"] = f"Error: '{src}' not found."
         return
-    if not out_file.endswith(".ze"):
-        out_file += ".ze"
-    if not os.path.exists(src_path):
-        print(f"Error: '{src_path}' does not exist.")
-        return
+    if not out:
+        out = f"{os.path.basename(os.path.normpath(src))}.ze"
+    elif not out.endswith(".ze"):
+        out += ".ze"
 
-    entries = _collect_entries(src_path)
+    entries = _collect_entries(src)
     payload = json.dumps({"version": 1, "files": entries}).encode("utf-8")
     compressed = zlib.compress(payload, level=9)
     crc = zlib.crc32(compressed) & 0xFFFFFFFF
 
-    with open(out_file, "wb") as f:
+    with open(out, "wb") as f:
         f.write(MAGIC)
         f.write(struct.pack("<II", len(payload), crc))
         f.write(compressed)
 
-    ratio = (len(compressed) / max(1, len(payload))) * 100.0
-    print(f"[ze] Packed {len(entries)} file(s) -> {out_file} ({len(compressed)} B, {ratio:.1f}%)")
-
-def list_cmd(interp, stmt):
-    inner = stmt[len("ze.list("):-1].strip()
-    in_file = str(interp.val(inner)).strip()
-    if not os.path.isfile(in_file):
-        print(f"Error: '{in_file}' not found.")
-        return
-    with open(in_file, "rb") as f:
-        if f.read(4) != MAGIC:
-            print("Error: Invalid .ze archive header.")
-            return
-        orig_len, expected_crc = struct.unpack("<II", f.read(8))
-        compressed = f.read()
-
-    if (zlib.crc32(compressed) & 0xFFFFFFFF) != expected_crc:
-        print("Error: CRC32 checksum mismatch (corrupted .ze file)!")
-        return
-
-    data = json.loads(zlib.decompress(compressed).decode("utf-8"))
-    files = data.get("files", [])
-    print(f"=== {in_file} ({len(files)} file(s), {orig_len} B raw) ===")
-    for item in files:
-        print(f"  {item['size']:>8} B  {item['path']}")
+    interp.vars["status"] = f"Archived {len(entries)} file(s) -> {out}"
 
 def unpack_cmd(interp, stmt):
-    inner = stmt[len("ze.unpack("):-1]
+    inner = stmt[len("z.unpack("):-1]
     parts = [x.strip() for x in inner.split(",", 1)]
-    in_file = str(interp.val(parts[0])).strip()
-    dest_dir = str(interp.val(parts[1])).strip() if len(parts) > 1 and parts[1] else "."
-    if not dest_dir:
-        dest_dir = "."
+    arc = str(interp.val(parts[0])).strip()
+    dest = str(interp.val(parts[1])).strip() if len(parts) > 1 else ""
+    if not dest:
+        dest = "."
 
-    if not os.path.isfile(in_file):
-        print(f"Error: '{in_file}' not found.")
+    if not arc or not os.path.isfile(arc):
+        interp.vars["status"] = f"Error: '{arc}' not found."
         return
-    with open(in_file, "rb") as f:
+
+    with open(arc, "rb") as f:
         if f.read(4) != MAGIC:
-            print("Error: Invalid .ze archive header.")
+            interp.vars["status"] = "Error: Invalid .ze header."
             return
         _, expected_crc = struct.unpack("<II", f.read(8))
         compressed = f.read()
 
     if (zlib.crc32(compressed) & 0xFFFFFFFF) != expected_crc:
-        print("Error: CRC32 checksum mismatch!")
+        interp.vars["status"] = "Error: CRC32 mismatch."
         return
 
     data = json.loads(zlib.decompress(compressed).decode("utf-8"))
@@ -111,15 +87,15 @@ def unpack_cmd(interp, stmt):
         rel = os.path.normpath(item["path"])
         if rel.startswith("..") or os.path.isabs(rel):
             continue
-        out_path = os.path.join(dest_dir, rel)
+        out_path = os.path.join(dest, rel)
         parent = os.path.dirname(out_path)
         if parent:
             os.makedirs(parent, exist_ok=True)
         with open(out_path, "wb") as out_f:
             out_f.write(base64.b64decode(item["data"]))
-    print(f"[ze] Extracted {len(files)} file(s) from {in_file} -> {dest_dir}")
+
+    interp.vars["status"] = f"Extracted {len(files)} file(s) -> {dest}"
 
 def register(interp):
     interp.extensions["z.pack("] = pack_cmd
-    interp.extensions["z.list("] = list_cmd
     interp.extensions["z.unpack("] = unpack_cmd
