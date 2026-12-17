@@ -1,0 +1,68 @@
+#!/usr/bin/env elipsie
+
+/* ze - Zip ElipsiE (…) CLI Tool */
+
+block.dependencies(
+    z
+)
+
+block.info(
+    val.magic('ZE01')
+    val.mode('')
+    val.target('')
+    val.out('')
+    val.status('')
+)
+
+/* Parse -a (archive) and -e (extract) */
+for case [[ == '-a' ]] val.arg1(
+    block.info(
+        val.mode('a')
+        val.target(val.arg2)
+    )
+) or else(
+)
+
+for case [[ == '-e' ]] val.arg1(
+    block.info(
+        val.mode('e')
+        val.target(val.arg2)
+    )
+) or else(
+)
+
+/* Parse optional -o <output> */
+for case [[ == '-o' ]] val.arg3(
+    block.info(
+        val.out(val.arg4)
+    )
+) or else(
+)
+
+for case [[ == '-o' ]] val.arg2(
+    block.info(
+        val.out(val.arg3)
+        val.target(val.arg4)
+    )
+) or else(
+)
+
+/* Run action and print status with pr() */
+for case [[ == 'a' ]] val.mode(
+    z.pack(val.target, val.out)
+    pr(val.status)
+) or else(
+)
+
+for case [[ == 'e' ]] val.mode(
+    z.unpack(val.target, val.out)
+    pr(val.status)
+) or else(
+)
+
+for case [[ == '' ]] val.mode(
+    pr('Usage:')
+    pr('  ze -a <target> [-o <archive.ze>]')
+    pr('  ze -e <archive.ze> [-o <destination_dir>]')
+) or else(
+)
