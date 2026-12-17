@@ -120,6 +120,6 @@ def unpack_cmd(interp, stmt):
     print(f"[ze] Extracted {len(files)} file(s) from {in_file} -> {dest_dir}")
 
 def register(interp):
-    interp.extensions["ze.pack("] = pack_cmd
-    interp.extensions["ze.list("] = list_cmd
-    interp.extensions["ze.unpack("] = unpack_cmd
+    interp.extensions["z.pack("] = pack_cmd
+    interp.extensions["z.list("] = list_cmd
+    interp.extensions["z.unpack("] = unpack_cmd
