@@ -14,7 +14,7 @@ block.info(
     val.status('')
 )
 
-/* Parse -p / --piped */
+/* Parse -p / --piped (piped archive) */
 for case [[ == '-p' ]] val.arg1(
     block.info(
         val.mode('pa')
@@ -25,6 +25,21 @@ for case [[ == '-p' ]] val.arg1(
 for case [[ == '--piped' ]] val.arg1(
     block.info(
         val.mode('pa')
+    )
+) or else(
+)
+
+/* Parse -pd (piped decompress) and -p -d (for tar -I compatibility) */
+for case [[ == '-pd' ]] val.arg1(
+    block.info(
+        val.mode('pd')
+    )
+) or else(
+)
+
+for case [[ == '-d' ]] val.arg2(
+    block.info(
+        val.mode('pd')
     )
 ) or else(
 )
@@ -42,14 +57,6 @@ for case [[ == '-d' ]] val.arg1(
     block.info(
         val.mode('d')
         val.target(val.arg2)
-    )
-) or else(
-)
-
-/* Parse -d in piped mode (ze -p -d) */
-for case [[ == '-d' ]] val.arg2(
-    block.info(
-        val.mode('pd')
     )
 ) or else(
 )
@@ -97,6 +104,7 @@ for case [[ == '' ]] val.mode(
     pr('Usage:')
     pr('  ze -a <target> [-o <archive.ze>]')
     pr('  ze -d <archive.ze> [-o <destination_dir>]')
-    pr('  ze -p [-d]   (piped stdin -> stdout)')
+    pr('  ze -p        (piped compress: stdin -> stdout)')
+    pr('  ze -pd       (piped decompress: stdin -> stdout)')
 ) or else(
 )
