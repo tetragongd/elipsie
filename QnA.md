@@ -50,7 +50,7 @@ def register(interp):
 
 **Q:** How do I install plugins or media assets like `eplates.m4a`?
 
-**A:** Declare them in `block.dependencies(...)` or `block.dependencies.p(...)` and install them from the repository (`https://github.com`) using ElipsiE's `-p` plugin flag.
+**A:** Declare them in `block.dependencies(...)` or `block.dependencies.p(...)` and install them from the repository using ElipsiE's `-p` plugin flag.
 
 ---
 
