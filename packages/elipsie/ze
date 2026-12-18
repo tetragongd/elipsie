@@ -12,6 +12,32 @@ block.info(
     val.target('')
     val.out('')
     val.status('')
+    val.piped('0')
+)
+
+/* Parse -p / --piped */
+for case [[ == '-p' ]] val.arg1(
+    block.info(
+        val.piped('1')
+        val.mode('a')
+    )
+) or else(
+)
+
+for case [[ == '--piped' ]] val.arg1(
+    block.info(
+        val.piped('1')
+        val.mode('a')
+    )
+) or else(
+)
+
+/* Parse -d (decompress in piped mode) */
+for case [[ == '-d' ]] val.arg2(
+    block.info(
+        val.mode('e')
+    )
+) or else(
 )
 
 /* Parse -a (archive) and -e (extract) */
@@ -47,22 +73,39 @@ for case [[ == '-o' ]] val.arg2(
 ) or else(
 )
 
-/* Run action and print status with pr() */
-for case [[ == 'a' ]] val.mode(
-    z.pack(val.target, val.out)
-    pr(val.status)
+/* Run piped actions (stdin -> stdout) */
+for case [[ == '1' ]] val.piped(
+    for case [[ == 'a' ]] val.mode(
+        z.pack_pipe()
+    ) or else(
+    )
+    for case [[ == 'e' ]] val.mode(
+        z.unpack_pipe()
+    ) or else(
+    )
 ) or else(
 )
 
-for case [[ == 'e' ]] val.mode(
-    z.unpack(val.target, val.out)
-    pr(val.status)
-) or else(
-)
+/* Run standard file actions and print status with pr() */
+for case [[ == '0' ]] val.piped(
+    for case [[ == 'a' ]] val.mode(
+        z.pack(val.target, val.out)
+        pr(val.status)
+    ) or else(
+    )
 
-for case [[ == '' ]] val.mode(
-    pr('Usage:')
-    pr('  ze -a <target> [-o <archive.ze>]')
-    pr('  ze -e <archive.ze> [-o <destination_dir>]')
+    for case [[ == 'e' ]] val.mode(
+        z.unpack(val.target, val.out)
+        pr(val.status)
+    ) or else(
+    )
+
+    for case [[ == '' ]] val.mode(
+        pr('Usage:')
+        pr('  ze -a <target> [-o <archive.ze>]')
+        pr('  ze -e <archive.ze> [-o <destination_dir>]')
+        pr('  ze -p [-d]   (piped stdin -> stdout)')
+    ) or else(
+    )
 ) or else(
 )
