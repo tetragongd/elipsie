@@ -1,6 +1,6 @@
 #!/usr/bin/env elipsie
 
-/* ze - Zip ElipsiE (…) CLI Tool */
+/* ze - Zip ElipsiE CLI Tool */
 
 block.dependencies(
     z
@@ -32,15 +32,7 @@ for case [[ == '--piped' ]] val.arg1(
 ) or else(
 )
 
-/* Parse -d (decompress in piped mode) */
-for case [[ == '-d' ]] val.arg2(
-    block.info(
-        val.mode('e')
-    )
-) or else(
-)
-
-/* Parse -a (archive) and -e (extract) */
+/* Parse -a (archive) and -d (decompress) */
 for case [[ == '-a' ]] val.arg1(
     block.info(
         val.mode('a')
@@ -49,10 +41,18 @@ for case [[ == '-a' ]] val.arg1(
 ) or else(
 )
 
-for case [[ == '-e' ]] val.arg1(
+for case [[ == '-d' ]] val.arg1(
     block.info(
-        val.mode('e')
+        val.mode('d')
         val.target(val.arg2)
+    )
+) or else(
+)
+
+/* Parse -d in piped mode (ze -p -d) */
+for case [[ == '-d' ]] val.arg2(
+    block.info(
+        val.mode('d')
     )
 ) or else(
 )
@@ -79,7 +79,7 @@ for case [[ == '1' ]] val.piped(
         z.pack_pipe()
     ) or else(
     )
-    for case [[ == 'e' ]] val.mode(
+    for case [[ == 'd' ]] val.mode(
         z.unpack_pipe()
     ) or else(
     )
@@ -94,7 +94,7 @@ for case [[ == '0' ]] val.piped(
     ) or else(
     )
 
-    for case [[ == 'e' ]] val.mode(
+    for case [[ == 'd' ]] val.mode(
         z.unpack(val.target, val.out)
         pr(val.status)
     ) or else(
@@ -103,7 +103,7 @@ for case [[ == '0' ]] val.piped(
     for case [[ == '' ]] val.mode(
         pr('Usage:')
         pr('  ze -a <target> [-o <archive.ze>]')
-        pr('  ze -e <archive.ze> [-o <destination_dir>]')
+        pr('  ze -d <archive.ze> [-o <destination_dir>]')
         pr('  ze -p [-d]   (piped stdin -> stdout)')
     ) or else(
     )
