@@ -30,7 +30,7 @@ def register(interp):
 ---
 
 ### 2. Add an `ElipsiE` App or Game (`packages/elipsie/<name>`)
-Standalone apps and games live in `packages/elipsie/` with **no file extension** so users can install them directly to `/usr/local/bin` via `elipsie install -e <name>`.
+Standalone apps and games live in `packages/elipsie/` with **no file extension** so users can install them directly to `/usr/local/bin` (or ~/.local/bin) via `elipsie install -e <name>`.
 
 **Template:**
 ```elipsie
