@@ -3,11 +3,13 @@ import struct
 import sys
 import zlib
 
-MAGIC = b"ZE01"
-
+def _get_magic(interp):
+    magic = str(interp.vars.get("magic", ""))
+    if not magic:
+        raise ValueError("Missing val.magic in ElipsiE script")
+    return magic.encode("utf-8")
 
 def _collect_entries(target):
-    """Collect (relative_path, data_bytes) pairs for a file or directory."""
     entries = []
     if os.path.isfile(target):
         with open(target, "rb") as f:
@@ -24,9 +26,7 @@ def _collect_entries(target):
         raise FileNotFoundError(f"Target not found: {target}")
     return entries
 
-
-def _build_archive(entries):
-    """Serialize entries and compress into a ZE01 payload."""
+def _build_archive(entries, magic_bytes):
     raw_buf = bytearray()
     raw_buf.extend(struct.pack("<I", len(entries)))
 
@@ -38,15 +38,13 @@ def _build_archive(entries):
         raw_buf.extend(data)
 
     compressed = zlib.compress(bytes(raw_buf), level=6)
-    return MAGIC + compressed
+    return magic_bytes + compressed
 
+def _parse_archive(blob, magic_bytes):
+    if not blob.startswith(magic_bytes):
+        raise ValueError(f"Invalid archive: missing {magic_bytes.decode('utf-8', errors='replace')} magic header")
 
-def _parse_archive(blob):
-    """Verify ZE01 magic header, decompress, and yield (rel_path, data_bytes)."""
-    if not blob.startswith(MAGIC):
-        raise ValueError("Invalid archive: missing ZE01 magic header")
-
-    raw_buf = zlib.decompress(blob[len(MAGIC):])
+    raw_buf = zlib.decompress(blob[len(magic_bytes):])
     offset = 0
     (count,) = struct.unpack_from("<I", raw_buf, offset)
     offset += 4
@@ -65,84 +63,76 @@ def _parse_archive(blob):
 
     return entries
 
+def pack_cmd(interp, stmt):
+    inner = stmt[len("z.pack("):-1].strip()
+    parts = [x.strip() for x in inner.split(",", 1)]
+    target = str(interp.val(parts[0])) if parts and parts[0] else ""
+    out = str(interp.val(parts[1])) if len(parts) > 1 and parts[1] else ""
 
-def pack(target, out="", vars_dict=None):
-    """Pack a file or directory into a .ze archive."""
     if not target:
-        msg = "Error: no target specified for -a"
-        if vars_dict is not None:
-            vars_dict["status"] = msg
-        return msg
+        interp.vars["status"] = "Error: no target specified for -a"
+        return
 
     if not out:
         out = f"{target.rstrip('/')}.ze"
 
     try:
+        magic_bytes = _get_magic(interp)
         entries = _collect_entries(target)
-        archive_blob = _build_archive(entries)
+        archive_blob = _build_archive(entries, magic_bytes)
         with open(out, "wb") as f:
             f.write(archive_blob)
-        msg = f"Archived {len(entries)} file(s) -> {out}"
+        interp.vars["status"] = f"Archived {len(entries)} file(s) -> {out}"
     except Exception as exc:
-        msg = f"Error: {exc}"
+        interp.vars["status"] = f"Error: {exc}"
 
-    if vars_dict is not None:
-        vars_dict["status"] = msg
-    return msg
+def unpack_cmd(interp, stmt):
+    inner = stmt[len("z.unpack("):-1].strip()
+    parts = [x.strip() for x in inner.split(",", 1)]
+    archive_path = str(interp.val(parts[0])) if parts and parts[0] else ""
+    dest_dir = str(interp.val(parts[1])) if len(parts) > 1 and parts[1] else ""
 
-
-def unpack(archive_path, dest_dir="", vars_dict=None):
-    """Extract a .ze archive to dest_dir (defaults to current directory)."""
     if not archive_path:
-        msg = "Error: no archive specified for -e"
-        if vars_dict is not None:
-            vars_dict["status"] = msg
-        return msg
+        interp.vars["status"] = "Error: no archive specified for -d"
+        return
 
     if not dest_dir:
         dest_dir = "."
 
     try:
+        magic_bytes = _get_magic(interp)
         with open(archive_path, "rb") as f:
             blob = f.read()
-        entries = _parse_archive(blob)
+        entries = _parse_archive(blob, magic_bytes)
         for rel_path, data in entries:
             safe_rel = os.path.normpath(rel_path).lstrip(os.sep)
             out_path = os.path.join(dest_dir, safe_rel)
             os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
             with open(out_path, "wb") as out_f:
                 out_f.write(data)
-        msg = f"Extracted {len(entries)} file(s) -> {dest_dir}"
+        interp.vars["status"] = f"Extracted {len(entries)} file(s) -> {dest_dir}"
     except Exception as exc:
-        msg = f"Error: {exc}"
+        interp.vars["status"] = f"Error: {exc}"
 
-    if vars_dict is not None:
-        vars_dict["status"] = msg
-    return msg
-
-
-def pack_pipe(vars_dict=None):
-    """Read raw bytes from stdin, compress as ZE01 stream, and write to stdout."""
+def pack_pipe_cmd(interp, stmt):
+    magic_bytes = _get_magic(interp)
     raw = sys.stdin.buffer.read()
     compressed = zlib.compress(raw, level=6)
-    sys.stdout.buffer.write(MAGIC + compressed)
+    sys.stdout.buffer.write(magic_bytes + compressed)
     sys.stdout.buffer.flush()
 
-
-def unpack_pipe(vars_dict=None):
-    """Read ZE01 stream from stdin, decompress, and write raw bytes to stdout."""
+def unpack_pipe_cmd(interp, stmt):
+    magic_bytes = _get_magic(interp)
     blob = sys.stdin.buffer.read()
-    if not blob.startswith(MAGIC):
-        sys.stderr.write("Error: invalid ZE01 stream\n")
+    if not blob.startswith(magic_bytes):
+        sys.stderr.write(f"Error: invalid {magic_bytes.decode('utf-8', errors='replace')} stream\n")
         sys.exit(1)
-    raw = zlib.decompress(blob[len(MAGIC):])
+    raw = zlib.decompress(blob[len(magic_bytes):])
     sys.stdout.buffer.write(raw)
     sys.stdout.buffer.flush()
 
-
-# Optional ElipsiE plugin registration hook (if your interpreter uses register())
-def register(env):
-    env["z.pack"] = lambda target, out="": pack(target, out, env.get("vars"))
-    env["z.unpack"] = lambda archive, dest="": unpack(archive, dest, env.get("vars"))
-    env["z.pack_pipe"] = lambda: pack_pipe(env.get("vars"))
-    env["z.unpack_pipe"] = lambda: unpack_pipe(env.get("vars"))
+def register(interp):
+    interp.extensions["z.pack("] = pack_cmd
+    interp.extensions["z.unpack("] = unpack_cmd
+    interp.extensions["z.pack_pipe("] = pack_pipe_cmd
+    interp.extensions["z.unpack_pipe("] = unpack_pipe_cmd
