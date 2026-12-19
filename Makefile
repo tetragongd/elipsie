@@ -3,33 +3,29 @@ BINDIR = $(PREFIX)/bin
 LIBDIR = $(PREFIX)/lib/elipsie
 DESTDIR ?=
 
-# Source files
-SCRIPT = elipsie
-EXT_DIR = ext
+SRC_DIR = elipsie
 
 .PHONY: all install uninstall clean
 
 all:
-	@echo "ElipsiE is a pure scripting language interpreter; nothing to compile."
-	@echo "Run 'make install' (or 'make DESTDIR=/path PREFIX=/usr install') to install."
+	@echo "ElipsiE is ready to install from source."
 
 install:
-		# Create target directories
 	install -d "$(DESTDIR)$(BINDIR)"
 	install -d "$(DESTDIR)$(LIBDIR)"
 	
-	# Install the main executable with 755 permissions
-	install -m 755 "$(SCRIPT)" "$(DESTDIR)$(BINDIR)/elipsie"
+	# Copy interpreter.py (and any extensions/modules) into LIBDIR
+	cp -r "$(SRC_DIR)/"* "$(DESTDIR)$(LIBDIR)/"
 	
-	# Install extensions/modules if the directory exists
-	@if [ -d "$(EXT_DIR)" ]; then \
-		cp -r "$(EXT_DIR)/"* "$(DESTDIR)$(LIBDIR)/"; \
-		chmod -R 644 "$(DESTDIR)$(LIBDIR)/"*; \
-	fi
+	# Create the executable wrapper in BINDIR
+	printf '#!/bin/sh\nexec python3 "$(LIBDIR)/interpreter.py" "$$@"\n' > "$(DESTDIR)$(BINDIR)/elipsie"
+	chmod 755 "$(DESTDIR)$(BINDIR)/elipsie"
+	@echo "Installed ElipsiE to $(DESTDIR)$(BINDIR)/elipsie"
 
 uninstall:
 	rm -f "$(DESTDIR)$(BINDIR)/elipsie"
 	rm -rf "$(DESTDIR)$(LIBDIR)"
-	
+	@echo "Uninstalled ElipsiE."
+
 clean:
-	rm -rf __pycache__ *.pyc
+	find . -type d -name "__pycache__" -exec rm -rf {} +
