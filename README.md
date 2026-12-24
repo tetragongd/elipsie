@@ -29,7 +29,7 @@ Run a Script or Inline Code
 
 bash
 # Run a Snow script file
-snow script.snow
+snow script
 
 # Run inline Snow code
 snow -i "pr('Hello from Snow!')"
