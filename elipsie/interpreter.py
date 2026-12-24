@@ -4,10 +4,10 @@ import re
 import sys
 import urllib.request
 
-PKG_DIR = "/etc/elipsie/packages"
-PLUG_DIR = "/etc/elipsie/plugins"
+PKG_DIR = "/etc/snow/packages"
+PLUG_DIR = "/etc/snow/plugins"
 APP_DIR = os.path.expanduser("~/.local/bin")
-BASE_URL = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/elipsie/main/" + "packages/"
+BASE_URL = "https://" + "raw." + "githubusercontent.com" + "/tetragongd/snow/main/" + "packages/"
 
 
 def fetch_file(url, dest, executable=False):
@@ -23,11 +23,11 @@ def install_pkg(name, mode="addon"):
         dest = os.path.join(PLUG_DIR, name)
         fetch_file(url, dest, executable=False)
         print(f"Installed plugin '{name}' -> {dest}")
-    elif mode == "elipsie":
-        url = BASE_URL + f"elipsie/{name}"
+    elif mode == "snow":
+        url = BASE_URL + f"snow/{name}"
         dest = os.path.join(APP_DIR, name)
         fetch_file(url, dest, executable=True)
-        print(f"Installed ElipsiE app '{name}' -> {dest}")
+        print(f"Installed Snow app '{name}' -> {dest}")
     else:
         url = BASE_URL + f"{name}.py"
         dest = os.path.join(PKG_DIR, f"{name}.py")
@@ -38,7 +38,7 @@ def install_pkg(name, mode="addon"):
 def deinst_pkg(name, mode="addon"):
     if mode == "plugin":
         dest = os.path.join(PLUG_DIR, name)
-    elif mode == "elipsie":
+    elif mode == "snow":
         dest = os.path.join(APP_DIR, name)
     else:
         dest = os.path.join(PKG_DIR, f"{name}.py")
@@ -60,20 +60,20 @@ def update_all(mode="all"):
             fpath = os.path.join(PLUG_DIR, fname)
             if os.path.isfile(fpath):
                 install_pkg(fname, "plugin")
-    if mode in ("all", "elipsie") and os.path.isdir(APP_DIR):
+    if mode in ("all", "snow") and os.path.isdir(APP_DIR):
         for fname in sorted(os.listdir(APP_DIR)):
             fpath = os.path.join(APP_DIR, fname)
             if os.path.isfile(fpath):
                 try:
                     with open(fpath, "rb") as f:
                         first_line = f.readline()
-                    if b"elipsie" in first_line:
-                        install_pkg(fname, "elipsie")
+                    if b"snow" in first_line:
+                        install_pkg(fname, "snow")
                 except Exception:
                     pass
 
 
-class ElipsiE:
+class Snow:
     def __init__(self, script_args=None):
         self.vars = {}
         self.fns = {}
@@ -274,20 +274,20 @@ class ElipsiE:
 def parse_mode_and_name(args):
     if len(args) >= 2 and args[0] in ("-p", "--plugin"):
         return "plugin", args[1]
-    if len(args) >= 2 and args[0] in ("-e", "--elipsie"):
-        return "elipsie", args[1]
+    if len(args) >= 2 and args[0] in ("-s", "--snow"):
+        return "snow", args[1]
     return "addon", args[0]
 
 
 def main():
     args = sys.argv[1:]
     if not args:
-        print("ElipsiE (U+2026) | Usage: elipsie <script> | -i <code> | install/update/deinst [-p|-e] <name>")
+        print("Snow | Usage: snow <script> | -i <code> | install/update/deinst [-p|-s] <name>")
         return
 
     cmd = args[0]
     if cmd == "-i" and len(args) >= 2:
-        interp = ElipsiE(args[2:])
+        interp = Snow(args[2:])
         interp.run(args[1])
         return
 
@@ -300,6 +300,7 @@ def main():
         mode, name = parse_mode_and_name(args[1:])
         deinst_pkg(name, mode)
         return
+
     if cmd == "update":
         if len(args) == 1:
             update_all("all")
@@ -308,11 +309,11 @@ def main():
                 install_pkg(args[2], "plugin")
             else:
                 update_all("plugin")
-        elif args[1] in ("-e", "--elipsie"):
+        elif args[1] in ("-s", "--snow"):
             if len(args) >= 3:
-                install_pkg(args[2], "elipsie")
+                install_pkg(args[2], "snow")
             else:
-                update_all("elipsie")
+                update_all("snow")
         else:
             install_pkg(args[1], "addon")
         return
@@ -320,7 +321,7 @@ def main():
     script_path = args[0]
     with open(script_path, "r", encoding="utf-8") as f:
         code = f.read()
-    interp = ElipsiE(args[1:])
+    interp = Snow(args[1:])
     interp.run(code)
 
 
