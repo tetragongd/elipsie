@@ -5,9 +5,13 @@ import zlib
 
 def _get_magic(interp):
     magic = str(interp.vars.get("magic", ""))
-    if not magic:
-        raise ValueError("Missing val.magic in Snow script")
-    return magic.encode("utf-8")
+    return magic.encode("utf-8") if magic else b""
+
+def _get_ext(interp):
+    ext = str(interp.vars.get("ext", "")).strip()
+    if not ext:
+        return ""
+    return ext if ext.startswith(".") else f".{ext}"
 
 def _collect_entries(target):
     entries = []
@@ -41,7 +45,7 @@ def _build_archive(entries, magic_bytes):
     return magic_bytes + compressed
 
 def _parse_archive(blob, magic_bytes):
-    if not blob.startswith(magic_bytes):
+    if magic_bytes and not blob.startswith(magic_bytes):
         raise ValueError(f"Invalid archive: missing {magic_bytes.decode('utf-8', errors='replace')} magic header")
 
     raw_buf = zlib.decompress(blob[len(magic_bytes):])
@@ -74,7 +78,11 @@ def pack_cmd(interp, stmt):
         return
 
     if not out:
-        out = f"{target.rstrip('/')}.sz"
+        ext = _get_ext(interp)
+        if not ext:
+            interp.vars["status"] = "Error: no output path (-o) or val.ext specified"
+            return
+        out = f"{target.rstrip('/')}{ext}"
 
     try:
         magic_bytes = _get_magic(interp)
@@ -124,7 +132,7 @@ def pack_pipe_cmd(interp, stmt):
 def unpack_pipe_cmd(interp, stmt):
     magic_bytes = _get_magic(interp)
     blob = sys.stdin.buffer.read()
-    if not blob.startswith(magic_bytes):
+    if magic_bytes and not blob.startswith(magic_bytes):
         sys.stderr.write(f"Error: invalid {magic_bytes.decode('utf-8', errors='replace')} stream\n")
         sys.exit(1)
     raw = zlib.decompress(blob[len(magic_bytes):])
