@@ -16,11 +16,11 @@ jobs:
       - name: Run migration
         run: |
           if [ -f "packages/elipsie/ze" ]; then
-            git mv packages/elipsie/ze packages/elipsie/sz
+            mv packages/elipsie/ze packages/elipsie/sz
           fi
 
           if [ -d "packages/elipsie" ]; then
-            git mv packages/elipsie packages/snow
+            mv packages/elipsie packages/snow
           fi
 
           find packages -depth -name '*ze*' | while read -r path; do
@@ -28,7 +28,7 @@ jobs:
             base=$(basename "$path")
             newbase="${base//ze/sz}"
             if [ "$base" != "$newbase" ]; then
-              git mv "$path" "$dir/$newbase"
+              mv "$path" "$dir/$newbase"
             fi
           done
 
@@ -40,12 +40,13 @@ jobs:
             -e 's|ElipsiE|Snow|g' \
             -e 's|elipsie|snow|g' \
             -e 's|\.ze\b|.sz|g' \
-            -e 's|val\.ze|val.sz|g' {} +
+            -e 's|val\.ze|val.sz|g' \
+            -e 's|ZE01|SNOWZIP|g' {} +
 
       - name: Commit and push changes
         run: |
           git config user.name "Tetragon4D"
           git config user.email "tetragongd@https://github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Migrate ElipsiE to Snow (#!/usr/bin/env snow, .sz)"
+          git diff --cached --quiet || git commit -m "Migrate ElipsiE to Snow (#!/usr/bin/env snow, .sz, SNOWZIP)"
           git push
