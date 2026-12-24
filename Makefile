@@ -2,7 +2,7 @@ PREFIX ?= /usr/local
 BINDIR = $(PREFIX)/bin
 DESTDIR ?=
 
-SRC = snow
+SRC = snow.py
 
 .PHONY: all install uninstall clean
 
