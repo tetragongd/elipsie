@@ -1,0 +1,51 @@
+name: Migrate ElipsiE to Snow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run migration
+        run: |
+          if [ -f "packages/elipsie/ze" ]; then
+            git mv packages/elipsie/ze packages/elipsie/sz
+          fi
+
+          if [ -d "packages/elipsie" ]; then
+            git mv packages/elipsie packages/snow
+          fi
+
+          find packages -depth -name '*ze*' | while read -r path; do
+            dir=$(dirname "$path")
+            base=$(basename "$path")
+            newbase="${base//ze/sz}"
+            if [ "$base" != "$newbase" ]; then
+              git mv "$path" "$dir/$newbase"
+            fi
+          done
+
+          find . -type f -not -path '*/.git/*' -not -path './.github/*' -exec sed -i \
+            -e '1s|^#!.*elipsie.*|#!/usr/bin/env snow|' \
+            -e 's|#!/usr/bin/env elipsie|#!/usr/bin/env snow|g' \
+            -e 's|#!/usr/local/bin/elipsie|#!/usr/bin/env snow|g' \
+            -e 's|/etc/elipsie|/etc/snow|g' \
+            -e 's|ElipsiE|Snow|g' \
+            -e 's|elipsie|snow|g' \
+            -e 's|\.ze\b|.sz|g' \
+            -e 's|val\.ze|val.sz|g' {} +
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "Tetragon4D"
+          git config user.email "tetragongd@https://github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Migrate ElipsiE to Snow (#!/usr/bin/env snow, .sz)"
+          git push
