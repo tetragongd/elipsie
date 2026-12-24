@@ -102,9 +102,9 @@ for case [[ == 'd' ]] val.mode(
 
 for case [[ == '' ]] val.mode(
     pr('Usage:')
-    pr('  ze -a <target> [-o <archive.sz>]')
-    pr('  ze -d <archive.sz> [-o <destination_dir>]')
-    pr('  ze -p        (piped compress: stdin -> stdout)')
-    pr('  ze -pd       (piped decompress: stdin -> stdout)')
+    pr('  snowzip -a <target> [-o <archive.sz>]')
+    pr('  snowzip -d <archive.sz> [-o <destination_dir>]')
+    pr('  snowzip -p        (piped compress: stdin -> stdout)')
+    pr('  snowzip -pd       (piped decompress: stdin -> stdout)')
 ) or else(
 )
