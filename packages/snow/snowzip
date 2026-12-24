@@ -8,6 +8,7 @@ block.dependencies(
 
 block.info(
     val.magic('SNOWZIP')
+    val.ext('snowzip')
     val.mode('')
     val.target('')
     val.out('')
@@ -102,8 +103,8 @@ for case [[ == 'd' ]] val.mode(
 
 for case [[ == '' ]] val.mode(
     pr('Usage:')
-    pr('  snowzip -a <target> [-o <archive.sz>]')
-    pr('  snowzip -d <archive.sz> [-o <destination_dir>]')
+    pr('  snowzip -a <target> [-o <archive.snowzip>]')
+    pr('  snowzip -d <archive.snowzip> [-o <destination_dir>]')
     pr('  snowzip -p        (piped compress: stdin -> stdout)')
     pr('  snowzip -pd       (piped decompress: stdin -> stdout)')
 ) or else(
