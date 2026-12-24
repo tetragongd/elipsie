@@ -1,59 +1,65 @@
-Snow
+# Snow
 
-Snow (originally created as ElipsiE U+2026) is a lightweight, extensible scripting language and single-file package manager created by Tetragon4D (tetragongd).
-• Language & CLI: snow
-• Original Name: ElipsiE (…)
-• Origin Story: Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created ElipsiE.
-• Package Directories: /etc/snow/packages (addons), /etc/snow/plugins (plugins), ~/.local/bin (Snow apps)
+**Snow** (originally created as **ElipsiE** `U+2026`, published on PyPI as **`snowe`**) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
 
-Installation
+* **CLI Command:** `snow`
+* **PyPI Package:** `snowe`
+* **Original Name:** ElipsiE (`…`)
+* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created ElipsiE.
+* **Package Directories:** `/etc/snow/packages` (addons), `/etc/snow/plugins` (plugins), `~/.local/bin` (Snow apps)
 
+---
 
-Universal Single-File Install (Linux / macOS / BSD)
+## Installation
 
-bash
-sudo curl -fsSL https://raw.githubusercontent.com/tetragongd/snow/main/snow -o /usr/local/bin/snow
-sudo chmod +x /usr/local/bin/snow
-Use code with caution.
+### From Source (`Makefile`)
+```bash
+git clone https://github.com/tetragongd/snow
+cd snow
+make
+sudo make install
+```
+*(To remove: `sudo make uninstall`)*
 
-EnvLinux (env)
+### Via PyPI (`pip` / `pipx`)
+```bash
+pip install snowe
+```
+*(Or on externally managed Python environments like Arch/Debian/Gentoo: `pipx install snowe`)*
 
-bash
+### EnvLinux (`env`)
+```bash
 sudo nv snow
-Use code with caution.
+```
 
-Usage
+---
 
+## Usage
 
-Run a Script or Inline Code
-
-bash
+### Run a Script or Inline Code
+```bash
 # Run a Snow script file
-snow script
+snow script.snow
 
 # Run inline Snow code
 snow -i "pr('Hello from Snow!')"
-Use code with caution.
+```
 
-Built-In Package Manager (install, update, deinst)
+### Built-In Package Manager (`install`, `update`, `deinst`)
+Snow manages addons (`.py` extensions in `/etc/snow/packages`), plugins (`/etc/snow/plugins`), and executable Snow apps (`~/.local/bin`):
 
-Snow manages addons (.py extensions in /etc/snow/packages), plugins (/etc/snow/plugins), and executable Snow apps (~/.local/bin):
+| Action | Addon (`.py`) | Plugin (`-p`) | Snow App (`-s` / `-e`) |
+| :--- | :--- | :--- | :--- |
+| **Install** | `sudo snow install <name>` | `sudo snow install -p <name>` | `snow install -s <name>` |
+| **Update (single)** | `sudo snow update <name>` | `sudo snow update -p <name>` | `snow update -s <name>` |
+| **Update (all)** | `sudo snow update` | `sudo snow update -p` | `sudo snow update -s` |
+| **Remove** | `sudo snow deinst <name>` | `sudo snow deinst -p <name>` | `snow deinst -s <name>` |
 
-Action	Addon (.py)	Plugin (-p)	Snow App (-s / -e)
-Install
-	sudo snow install <name>	sudo snow install -p <name>	snow install -s <name>
-Update (single)
-	sudo snow update <name>	sudo snow update -p <name>	snow update -s <name>
-Update (all)
-	sudo snow update	sudo snow update -p	snow update -s
-Remove
-	sudo snow deinst <name>	sudo snow deinst -p <name>	snow deinst -s <name>
+---
 
-Built-In Package Manager (install, update, deinst)Export to Sheets
+## Syntax Overview
 
-Syntax Overview
-
-snow
+```snow
 #!/usr/bin/env snow
 
 block.info(
@@ -69,15 +75,20 @@ for case [[ == 3 ]] val.count(
 ) or else(
     pr("Not 3")
 )
-Use code with caution.
+```
 
-Official Q&A
+---
 
-Q: Why was ElipsiE renamed to Snow?
-A: Just one week after Tetragon4D created ElipsiE, a massive snowstorm caused a 3-day power outage—so the language was reborn as Snow.
-Q: Can I nest for case inside for case?
+## Official Q&A
+
+**Q: Why was ElipsiE renamed to Snow?**
+A: Just one week after Tetragon4D created ElipsiE, a massive snowstorm caused a 3-day power outage—so the language was reborn as **Snow**.
+
+**Q: Why is the PyPI package called `snowe` while the command is `snow`?**
+A: `snow` was already taken on PyPI, so `snowe` honors the original **E** from **ElipsiE** while installing the `snow` CLI command.
+
+**Q: Can I nest `for case` inside `for case`?**
 A: Tetragon4D forbids the sacred crime in the world of Snow.
-Q: Do my old #!/usr/bin/env elipsie scripts and -e flags still work?
-A: Yes—snow install -e <app> and snow update -e remain supported as aliases alongside -s / --snow.
-Q: Where do addons, plugins, and Snow apps live?
-A: Python addons live in /etc/snow/packages/, raw plugins live in /etc/snow/plugins/, and executable Snow apps are installed to ~/.local/bin/.
+
+**Q: Do my old `#!/usr/bin/env elipsie` scripts and `-e` flags still work?**
+A: Yes—`snow install -e <app>` and `snow update -e` remain supported as aliases alongside `-s` / `--snow`.
