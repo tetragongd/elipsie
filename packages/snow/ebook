@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* ebook - Interactive ASCII Book Writer & Reader in ElipsiE */
+/* ebook - Interactive ASCII Book Writer & Reader in Snow */
 
 block.info(
     val.file(val.arg1)

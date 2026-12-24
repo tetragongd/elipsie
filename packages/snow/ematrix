@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* ematrix - Terminal matrix rain screensaver in ElipsiE */
+/* ematrix - Terminal matrix rain screensaver in Snow */
 
 block.info(
     val.running(1)

@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 _port = 8080
-_page = "<h1>Hello from ElipsiE!</h1>"
+_page = "<h1>Hello from Snow!</h1>"
 
 def set_port(interp, stmt):
     global _port

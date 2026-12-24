@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 1. Rename packages/elipsie/ze -> packages/elipsie/sz
-if [ -f "packages/elipsie/ze" ]; then
-    git mv packages/elipsie/ze packages/elipsie/sz 2>/dev/null || mv packages/elipsie/ze packages/elipsie/sz
+# 1. Rename packages/snow/ze -> packages/snow/sz
+if [ -f "packages/snow/ze" ]; then
+    git mv packages/snow/ze packages/snow/sz 2>/dev/null || mv packages/snow/ze packages/snow/sz
 fi
 
-# 2. Rename packages/elipsie directory -> packages/snow
-if [ -d "packages/elipsie" ]; then
-    git mv packages/elipsie packages/snow 2>/dev/null || mv packages/elipsie packages/snow
+# 2. Rename packages/snow directory -> packages/snow
+if [ -d "packages/snow" ]; then
+    git mv packages/snow packages/snow 2>/dev/null || mv packages/snow packages/snow
 fi
 
 # 3. Rename any remaining *ze* files (like ze.py) -> *sz*
@@ -21,15 +21,15 @@ find packages -depth -name '*ze*' | while read -r path; do
     fi
 done
 
-# 4. Update shebangs to #!/usr/bin/env snow, paths, and .ze -> .sz across all files
+# 4. Update shebangs to #!/usr/bin/env snow, paths, and .sz -> .sz across all files
 find . -type f -not -path '*/.git/*' -exec sed -i \
-  -e '1s|^#!.*elipsie.*|#!/usr/bin/env snow|' \
-  -e 's|#!/usr/bin/env elipsie|#!/usr/bin/env snow|g' \
-  -e 's|#!/usr/local/bin/elipsie|#!/usr/bin/env snow|g' \
-  -e 's|/etc/elipsie|/etc/snow|g' \
-  -e 's|ElipsiE|Snow|g' \
-  -e 's|elipsie|snow|g' \
-  -e 's|\.ze\b|.sz|g' \
-  -e 's|val\.ze|val.sz|g' {} +
+  -e '1s|^#!.*snow.*|#!/usr/bin/env snow|' \
+  -e 's|#!/usr/bin/env snow|#!/usr/bin/env snow|g' \
+  -e 's|#!/usr/bin/env snow|#!/usr/bin/env snow|g' \
+  -e 's|/etc/snow|/etc/snow|g' \
+  -e 's|Snow|Snow|g' \
+  -e 's|snow|snow|g' \
+  -e 's|\.sz\b|.sz|g' \
+  -e 's|val\.sz|val.sz|g' {} +
 
-echo "Renamed packages/elipsie/ze -> packages/snow/sz and updated all shebangs to #!/usr/bin/env snow!"
+echo "Renamed packages/snow/ze -> packages/snow/sz and updated all shebangs to #!/usr/bin/env snow!"

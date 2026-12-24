@@ -1,10 +1,10 @@
 # Snow
 
-**Snow** (originally created as **ElipsiE** `U+2026`) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
+**Snow** (originally created as **Snow** `U+2026`) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
 
 * **CLI Command:** `snow`
-* **Original Name:** ElipsiE (`…`)
-* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created ElipsiE.
+* **Original Name:** Snow (`…`)
+* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created Snow.
 * **Package Directories:** `/etc/snow/packages` (addons), `/etc/snow/plugins` (plugins), `~/.local/bin` (Snow apps)
 
 ---
@@ -80,8 +80,8 @@ for case [[ == 3 ]] val.count(
 
 ## Official Q&A
 
-**Q: Why was ElipsiE renamed to Snow?**
-A: Just one week after Tetragon4D created ElipsiE, a massive snowstorm caused a 3-day power outage—so the language was reborn as **Snow**.
+**Q: Why was Snow renamed to Snow?**
+A: Just one week after Tetragon4D created Snow, a massive snowstorm caused a 3-day power outage—so the language was reborn as **Snow**.
 
 **Q: Can I nest `for case` inside `for case`?**
 A: Tetragon4D forbids the sacred crime in the world of Snow.
@@ -90,12 +90,12 @@ A: Tetragon4D forbids the sacred crime in the world of Snow.
 A: All Snow apps use `#!/usr/bin/env snow` so `snow update -s` can automatically detect and update them.
 # Snow
 
-**Snow** (originally created as **ElipsiE** `U+2026`, published on PyPI as **`snowe`**) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
+**Snow** (originally created as **Snow** `U+2026`, published on PyPI as **`snowe`**) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
 
 * **CLI Command:** `snow`
 * **PyPI Package:** `snowe`
-* **Original Name:** ElipsiE (`…`)
-* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created ElipsiE.
+* **Original Name:** Snow (`…`)
+* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created Snow.
 * **Package Directories:** `/etc/snow/packages` (addons), `/etc/snow/plugins` (plugins), `~/.local/bin` (Snow apps)
 
 ---
@@ -171,14 +171,14 @@ for case [[ == 3 ]] val.count(
 
 ## Official Q&A
 
-**Q: Why was ElipsiE renamed to Snow?**
-A: Just one week after Tetragon4D created ElipsiE, a massive snowstorm caused a 3-day power outage—so the language was reborn as **Snow**.
+**Q: Why was Snow renamed to Snow?**
+A: Just one week after Tetragon4D created Snow, a massive snowstorm caused a 3-day power outage—so the language was reborn as **Snow**.
 
 **Q: Why is the PyPI package called `snowe` while the command is `snow`?**
-A: `snow` was already taken on PyPI, so `snowe` honors the original **E** from **ElipsiE** while installing the `snow` CLI command.
+A: `snow` was already taken on PyPI, so `snowe` honors the original **E** from **Snow** while installing the `snow` CLI command.
 
 **Q: Can I nest `for case` inside `for case`?**
 A: Tetragon4D forbids the sacred crime in the world of Snow.
 
-**Q: Do my old `#!/usr/bin/env elipsie` scripts and `-e` flags still work?**
+**Q: Do my old `#!/usr/bin/env snow` scripts and `-e` flags still work?**
 A: Yes—`snow install -e <app>` and `snow update -e` remain supported as aliases alongside `-s` / `--snow`.

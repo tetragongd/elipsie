@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* enewyear - Dynamic New Year Countdown & Fireworks in ElipsiE */
+/* enewyear - Dynamic New Year Countdown & Fireworks in Snow */
 
 block.info(
     val.cur(val.arg1)
@@ -48,7 +48,7 @@ curses.timeout(250)
 while( val.running(
 ) [[ == 1 ]] (
     curses.clear()
-    curses.bar(0, '   * . *   HAPPY NEW YEAR! (ElipsiE U+2026)   * . *   ')
+    curses.bar(0, '   * . *   HAPPY NEW YEAR! (Snow U+2026)   * . *   ')
 
     for case [[ == 1 ]] val.frame(
         curses.draw(4, 14, '      .  *  .      ')

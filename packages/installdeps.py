@@ -2,8 +2,8 @@ import os
 import subprocess
 import sys
 
-PKG_DIR = "/etc/elipsie/packages"
-PLUG_DIR = "/etc/elipsie/plugins"
+PKG_DIR = "/etc/snow/packages"
+PLUG_DIR = "/etc/snow/plugins"
 
 def _parse_items(stmt, prefix):
     inner = stmt[len(prefix):-1]

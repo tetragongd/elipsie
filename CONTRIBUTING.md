@@ -1,13 +1,13 @@
-# Contributing to ElipsiE (`…` / `U+2026`)
+# Contributing to Snow (`…` / `U+2026`)
 
-Thanks for checking out **ElipsiE**! Whether you want to write a single-file Python runtime extension, build a terminal game, or create a CLI utility, pull requests are always welcome.
+Thanks for checking out **Snow**! Whether you want to write a single-file Python runtime extension, build a terminal game, or create a CLI utility, pull requests are always welcome.
 
 ---
 
 ## Ways to Contribute
 
 ### 1. Add a Python Runtime Addon (`packages/<name>.py`)
-Runtime addons live in `packages/` and extend `ElipsiE` with new syntax or primitives using **Python standard library modules only** (zero third-party `pip` dependencies).
+Runtime addons live in `packages/` and extend `Snow` with new syntax or primitives using **Python standard library modules only** (zero third-party `pip` dependencies).
 
 Every addon only needs a `register(interp)` function:
 
@@ -29,12 +29,12 @@ def register(interp):
 
 ---
 
-### 2. Add an `ElipsiE` App or Game (`packages/elipsie/<name>`)
-Standalone apps and games live in `packages/elipsie/` with **no file extension** so users can install them directly to `/usr/local/bin` (or ~/.local/bin) via `elipsie install -e <name>`.
+### 2. Add an `Snow` App or Game (`packages/snow/<name>`)
+Standalone apps and games live in `packages/snow/` with **no file extension** so users can install them directly to `/usr/local/bin` (or ~/.local/bin) via `snow install -e <name>`.
 
 **Template:**
-```elipsie
-#!/usr/bin/env elipsie
+```snow
+#!/usr/bin/env snow
 
 /* myapp - Short description of what your app or game does */
 
@@ -46,8 +46,8 @@ block.dependencies(
 pr('Hello from myapp!')
 ```
 
-**Guidelines for `packages/elipsie/*`:**
-* Start with `#!/usr/bin/env elipsie`.
+**Guidelines for `packages/snow/*`:**
+* Start with `#!/usr/bin/env snow`.
 * Declare any required addons at the top using `block.dependencies( ... )`.
 * Keep `for case [[ op ]] ... or else( )` blocks flat (avoid nesting `for case` inside another `for case`).
 * If using `curses`, always ensure `curses.stop()` runs before exiting so the user's terminal resets cleanly.
@@ -62,7 +62,7 @@ pr('Hello from myapp!')
 
 ## Submitting a Pull Request
 
-1. Fork `tetragongd/elipsie` and create a feature branch (`git checkout -b add-my-package`).
-2. Test your addon or script locally using `elipsie`.
+1. Fork `tetragongd/snow` and create a feature branch (`git checkout -b add-my-package`).
+2. Test your addon or script locally using `snow`.
 3. Add your new package or app to the table in `README.md`.
 4. Open a Pull Request describing what you built and how to run it!

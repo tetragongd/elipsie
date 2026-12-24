@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* esnake - Pure ElipsiE Snake (Level up every 10 @, zero snake.py) */
+/* esnake - Pure Snow Snake (Level up every 10 @, zero snake.py) */
 
 block.info(
     val.alive(1)
@@ -29,7 +29,7 @@ curses.start()
 while( val.alive(
 ) [[ == 1 ]] (
     curses.clear()
-    curses.bar(0, '   esnake (Pure ElipsiE) | WASD / Arrows | 10 @ = Level Up | Q: Quit   ')
+    curses.bar(0, '   esnake (Pure Snow) | WASD / Arrows | 10 @ = Level Up | Q: Quit   ')
 
     curses.draw(2,  2, '+------------------------------+')
     curses.draw(3,  2, '|                              |')

@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* esynth - ElipsiE (…) Chiptune TUI Tracker (V -> ZZautounmask / ZZnounmask) */
+/* esynth - Snow (…) Chiptune TUI Tracker (V -> ZZautounmask / ZZnounmask) */
 
 block.dependencies(
     curses
@@ -28,7 +28,7 @@ curses.timeout(-1)
 while( val.alive(
 ) [[ == 1 ]] (
     curses.erase()
-    curses.bar(0, '   esynth [ElipsiE (…) Chiptune Tracker] | 157 BPM | V: Command Mode   ')
+    curses.bar(0, '   esynth [Snow (…) Chiptune Tracker] | 157 BPM | V: Command Mode   ')
 
     curses.draw(3, 4, 'Instrument:')
     curses.draw(3, 17, val.inst_name)

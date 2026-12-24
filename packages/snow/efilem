@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* efile - TUI Terminal File Manager in ElipsiE */
+/* efile - TUI Terminal File Manager in Snow */
 
 fm.start()
 

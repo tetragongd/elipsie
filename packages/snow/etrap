@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* etrap - Pure ElipsiE Spike-Trap & Warp-Portal Dungeon Crawler (3 Floors) */
+/* etrap - Pure Snow Spike-Trap & Warp-Portal Dungeon Crawler (3 Floors) */
 
 block.info(
     val.alive(1)

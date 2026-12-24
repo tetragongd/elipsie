@@ -1,4 +1,4 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
 /* eplates - Dynamic Screen-Filling 32-Beat 157 BPM Plate Runner */
 
@@ -57,7 +57,7 @@ time.sleep(382)
 
 /* Anchor monotonic clock t0 right on Beat 1 & launch BGM */
 time.ms(val.t0)
-exec.cmd('ffplay -nodisp -autoexit /etc/elipsie/plugins/eplates.m4a >/dev/null 2>&1 & echo $! > /tmp/eplates_bgm.pid')
+exec.cmd('ffplay -nodisp -autoexit /etc/snow/plugins/eplates.m4a >/dev/null 2>&1 & echo $! > /tmp/eplates_bgm.pid')
 
 curses.timeout(16)
 

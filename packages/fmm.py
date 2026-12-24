@@ -124,7 +124,7 @@ def tick_fmm(interp, stmt):
             if os.access(full_path, os.X_OK):
                 subprocess.run([full_path])
             else:
-                subprocess.run(["elipsie", full_path])
+                subprocess.run(["snow", full_path])
         except Exception as e:
             print(f"Error: {e}")
         input("\n[Press Enter to return]")

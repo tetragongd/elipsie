@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* enotes - Instant CLI scratchpad & todo manager in ElipsiE */
+/* enotes - Instant CLI scratchpad & todo manager in Snow */
 
 block.info(
     val.cmd(val.arg1)
@@ -42,6 +42,6 @@ for case [[ == 'del' ]] val.cmd(
 )
 
 for case [[ == 'clear' ]] val.cmd(
-    exec.cmd('rm -f ~/.elipsie_notes && echo "Cleared all notes."')
+    exec.cmd('rm -f ~/.snow_notes && echo "Cleared all notes."')
 ) or else(
 )

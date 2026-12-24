@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* epenta - Penta & Exa's Interactive ElipsiE (U+2026) Lore & Syntax Decoder */
+/* epenta - Penta & Exa's Interactive Snow (U+2026) Lore & Syntax Decoder */
 
 block.dependencies(
     curses
@@ -9,7 +9,7 @@ block.dependencies(
 block.info(
     val.alive(1)
     val.clue(1)
-    val.title('Clue 1/6: The Name "ElipsiE" & U+2026')
+    val.title('Clue 1/6: The Name "Snow" & U+2026')
     val.l1('Penta: "Why is there an ellipsis (...) as the logo?!"')
     val.l2('Exa:   "Check Unicode: horizontal ellipsis is U+2026, and it was made in 2026!"')
     val.l3('Penta: "And E-lips-iE has L-I-S-P scrambled inside, ported into a girl\'s name!"')
@@ -22,7 +22,7 @@ while( val.alive(
 ) [[ == 1 ]] (
     for case [[ == 1 ]] val.clue(
         block.info(
-            val.title('Clue 1/6: The Name "ElipsiE" & U+2026')
+            val.title('Clue 1/6: The Name "Snow" & U+2026')
             val.l1('Penta: "Why is there an ellipsis (...) as the logo?!"')
             val.l2('Exa:   "Check Unicode: horizontal ellipsis is U+2026, and it was made in 2026!"')
             val.l3('Penta: "And E-lips-iE has L-I-S-P scrambled inside, ported into a girl\'s name!"')
@@ -45,7 +45,7 @@ while( val.alive(
     for case [[ == 3 ]] val.clue(
         block.info(
             val.title('Clue 3/6: WASD = Was Daemon (OpenRC Lore)')
-            val.l1('Penta: "Why does /etc/init.d/elipsied say WASD = Was Daemon?!"')
+            val.l1('Penta: "Why does /etc/init.d/snowd say WASD = Was Daemon?!"')
             val.l2('Exa:   "Think about it: WAS-D. Literally Was Daemon. Peak Linux pun."')
             val.l3('Penta: "I am uninstalling my brain right now."')
             val.l4('Status: [SOLVED] Certified OpenRC daemon lore.')
@@ -56,8 +56,8 @@ while( val.alive(
     for case [[ == 4 ]] val.clue(
         block.info(
             val.title('Clue 4/6: Audio Files (.m4a) as Plugins (-p)')
-            val.l1('Exa:   "Wait... elipsie install -p eplates.m4a downloads a PIANO SONG?!"')
-            val.l2('Penta: "Yeah! -p preserves file extensions in /etc/elipsie/plugins/!"')
+            val.l1('Exa:   "Wait... snow install -p eplates.m4a downloads a PIANO SONG?!"')
+            val.l2('Penta: "Yeah! -p preserves file extensions in /etc/snow/plugins/!"')
             val.l3('Exa:   "A 157 BPM piano solo is officially a system plugin now."')
             val.l4('Status: [SOLVED] Dual-track addons (.py) vs plugins (any file).')
         )
@@ -79,15 +79,15 @@ while( val.alive(
         block.info(
             val.title('Clue 6/6: The S-Tier Programming Language Verdict')
             val.l1('Exa:   "Remember when PowerShell got sudo mv\'d from S-Tier to C-Tier?"')
-            val.l2('Penta: "True S-Tier is Python, ElipsiE (...), and Bash."')
+            val.l2('Penta: "True S-Tier is Python, Snow (...), and Bash."')
             val.l3('Exa:   "Case closed. Now launch eplates and hit all 32 beats!"')
-            val.l4('Status: [CASE CLOSED] You are now an ElipsiE Lore Master.')
+            val.l4('Status: [CASE CLOSED] You are now an Snow Lore Master.')
         )
     ) or else(
     )
 
     curses.clear()
-    curses.bar(0, '   epenta (U+2026) | Penta & Exa\'s ElipsiE Mystery Decoder   ')
+    curses.bar(0, '   epenta (U+2026) | Penta & Exa\'s Snow Mystery Decoder   ')
 
     curses.draw(2, 4, '=========================================================================')
     curses.draw(3, 4, val.title)

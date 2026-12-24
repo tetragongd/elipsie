@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* etalk - Pure ElipsiE In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
+/* etalk - Pure Snow In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
 
 block.info(
     val.alive(1)
@@ -9,7 +9,7 @@ block.info(
     val.vibe(50)
     val.speaker('Silviric')
     val.line('Yo Tetragon! What are we doing first at the hangout?')
-    val.optw('[W] Show off ElipsiE running on Gentoo Linux')
+    val.optw('[W] Show off Snow running on Gentoo Linux')
     val.opta('[A] Start a speedcubing race with Megaminx & 7x7')
     val.opts('[S] Order pizza & brainstorm Traded Versus Trapped')
     val.optd('[D] Stare silently at the wall for 10 minutes')
@@ -93,9 +93,9 @@ while( val.alive(
         )
     ) or else(
     )
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* etalk - Pure ElipsiE In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
+/* etalk - Pure Snow In-Person Squad Hangout Game (WASD 4-Choice Dialogue) */
 
 block.info(
     val.alive(1)
@@ -104,7 +104,7 @@ block.info(
     val.vibe(50)
     val.speaker('Silviric')
     val.line('Yo Tetragon! What are we doing first at the hangout?')
-    val.optw('[W] Show off ElipsiE running on Gentoo Linux')
+    val.optw('[W] Show off Snow running on Gentoo Linux')
     val.opta('[A] Start a speedcubing race with Megaminx & 7x7')
     val.opts('[S] Order pizza & brainstorm Traded Versus Trapped')
     val.optd('[D] Stare silently at the wall for 10 minutes')
@@ -214,7 +214,7 @@ while( val.alive(
         block.info(
             val.speaker('Exa')
             val.line('Wait—the lights just flickered! Blackout game or keep coding?')
-            val.optw('[W] Keep coding ElipsiE on 100% laptop battery in the dark')
+            val.optw('[W] Keep coding Snow on 100% laptop battery in the dark')
             val.opta('[A] Tell spooky bunker stories around the laptop glow')
             val.opts('[S] Break out the flashlights and play hide-and-seek')
             val.optd('[D] Panic and unplug the router manually')

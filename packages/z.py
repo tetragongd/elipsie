@@ -6,7 +6,7 @@ import zlib
 def _get_magic(interp):
     magic = str(interp.vars.get("magic", ""))
     if not magic:
-        raise ValueError("Missing val.magic in ElipsiE script")
+        raise ValueError("Missing val.magic in Snow script")
     return magic.encode("utf-8")
 
 def _collect_entries(target):
@@ -74,7 +74,7 @@ def pack_cmd(interp, stmt):
         return
 
     if not out:
-        out = f"{target.rstrip('/')}.ze"
+        out = f"{target.rstrip('/')}.sz"
 
     try:
         magic_bytes = _get_magic(interp)

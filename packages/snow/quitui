@@ -1,4 +1,4 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
 block.info(
     val.running(1)

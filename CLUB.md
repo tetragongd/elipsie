@@ -1,6 +1,6 @@
-# ElipsiE (`…` / `U+2026`) — Coding Club Quickstart Guide
+# Snow (`…` / `U+2026`) — Coding Club Quickstart Guide
 
-Welcome to the **ElipsiE** coding club environment! Everything (`elipsie`, `etet`, `eplates`, `python3`, and `ffmpeg`) is already pre-installed in this Codespace terminal.
+Welcome to the **Snow** coding club environment! Everything (`snow`, `etet`, `eplates`, `python3`, and `ffmpeg`) is already pre-installed in this Codespace terminal.
 
 ---
 
@@ -29,19 +29,19 @@ Welcome to the **ElipsiE** coding club environment! Everything (`elipsie`, `etet
 
 ---
 
-## 2. Write Your First `ElipsiE` Program
+## 2. Write Your First `Snow` Program
 
-Create a file called `game` (using `etet game` or VS Code) and run it with `elipsie game`:
+Create a file called `game` (using `etet game` or VS Code) and run it with `snow game`:
 
-```elipsie
-#!/usr/bin/env elipsie
+```snow
+#!/usr/bin/env snow
 
 block.info(
     val.score(0)
     val.player('Coder')
 )
 
-pr('Welcome to ElipsiE!')
+pr('Welcome to Snow!')
 pr(val.player)
 
 /* Prefix math: operator comes BEFORE the variable */
@@ -61,5 +61,5 @@ for case [[ == 5 ]] val.score(
 ## 3. Mini-Challenges for Today's Session
 
 1. **Mod `eplates`:** Copy `/script/eplates` to `myplates` and change the BPM (`157` -> `120` or `180`) or alter the safe-lane sequence.
-2. **Build a CLI App:** Write a 20-line guess-the-number game, tap-tempo counter, or custom terminal tool in `ElipsiE` (or Python/JS—any language works as long as it works!).
+2. **Build a CLI App:** Write a 20-line guess-the-number game, tap-tempo counter, or custom terminal tool in `Snow` (or Python/JS—any language works as long as it works!).
 3. **Share Your Build:** Drop a screenshot or run your script live for the group before wrap-up.

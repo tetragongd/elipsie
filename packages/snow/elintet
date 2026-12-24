@@ -1,6 +1,6 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* elintet - LinTet ported to ElipsiE using cursescmd */
+/* elintet - LinTet ported to Snow using cursescmd */
 
 cursescmd.start()
 

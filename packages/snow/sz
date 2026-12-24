@@ -1,13 +1,13 @@
-#!/usr/bin/env elipsie
+#!/usr/bin/env snow
 
-/* ze - Zip ElipsiE CLI Tool */
+/* ze - Zip Snow CLI Tool */
 
 block.dependencies(
     z
 )
 
 block.info(
-    val.magic('ZE01')
+    val.magic('SNOWZIP')
     val.mode('')
     val.target('')
     val.out('')
@@ -102,8 +102,8 @@ for case [[ == 'd' ]] val.mode(
 
 for case [[ == '' ]] val.mode(
     pr('Usage:')
-    pr('  ze -a <target> [-o <archive.ze>]')
-    pr('  ze -d <archive.ze> [-o <destination_dir>]')
+    pr('  ze -a <target> [-o <archive.sz>]')
+    pr('  ze -d <archive.sz> [-o <destination_dir>]')
     pr('  ze -p        (piped compress: stdin -> stdout)')
     pr('  ze -pd       (piped decompress: stdin -> stdout)')
 ) or else(
