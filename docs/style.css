@@ -1,3 +1,142 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  min-height: 100%;
+  background:
+    /* Row 1 (highest pixel peak: y = 0..8px) */
+    conic-gradient(from 90deg at 16px 8px, #0000 75%, #ffffff 0) 32px calc(100% - 32px) / 80px 8px repeat-x fixed,
+    /* Row 2 (y = 8..16px) */
+    conic-gradient(from 90deg at 48px 8px, #0000 75%, #ffffff 0) 16px calc(100% - 24px) / 80px 8px repeat-x fixed,
+    /* Row 3 (y = 16..24px) */
+    conic-gradient(from 90deg at 64px 8px, #0000 75%, #ffffff 0) 8px calc(100% - 16px) / 80px 8px repeat-x fixed,
+    /* Row 4 (solid white base: y = 24..40px) */
+    linear-gradient(#ffffff, #ffffff) left bottom / 100% 16px no-repeat fixed,
+    /* Bright daylight winter sky */
+    linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
+}
+
+body {
+  position: relative;
+  z-index: 2;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  max-width: 880px;
+  margin: 56px auto 110px auto;
+  padding: 28px 36px;
+  border: 2px solid #bae6fd;
+  border-top: 5px solid #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(14, 116, 144, 0.14);
+}
+
+/* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image file) */
+body::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: 26px;
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow:
+    /* Row 0 (top peak) */
+    16px 0 #ef4444, 20px 0 #ef4444, 24px 0 #ef4444, 28px 0 #b91c1c,
+    /* Row 1 */
+    12px 4px #ef4444, 16px 4px #ef4444, 20px 4px #ef4444, 24px 4px #ef4444, 28px 4px #ef4444, 32px 4px #b91c1c,
+    /* Row 2 */
+    12px 8px #ef4444, 16px 8px #ef4444, 20px 8px #ef4444, 24px 8px #ef4444, 28px 8px #ef4444, 32px 8px #ef4444, 36px 8px #b91c1c,
+    /* Row 3 */
+    8px 12px #ef4444, 12px 12px #ef4444, 16px 12px #ef4444, 20px 12px #ef4444, 24px 12px #ef4444, 28px 12px #b91c1c, 32px 12px #ef4444, 36px 12px #ef4444, 40px 12px #b91c1c,
+    /* Row 4 (tip starts drooping down-right) */
+    8px 16px #ef4444, 12px 16px #ef4444, 16px 16px #ef4444, 20px 16px #ef4444, 24px 16px #ef4444, 32px 16px #ef4444, 36px 16px #ef4444, 40px 16px #ef4444, 44px 16px #b91c1c,
+    /* Row 5 */
+    4px 20px #ef4444, 8px 20px #ef4444, 12px 20px #ef4444, 16px 20px #ef4444, 20px 20px #ef4444, 24px 20px #b91c1c, 36px 20px #ef4444, 40px 20px #ef4444, 44px 20px #b91c1c,
+    /* Row 6 (pom-pom top starts on right) */
+    4px 24px #ef4444, 8px 24px #ef4444, 12px 24px #ef4444, 16px 24px #ef4444, 20px 24px #ef4444, 24px 24px #b91c1c, 36px 24px #ffffff, 40px 24px #ffffff, 44px 24px #e2e8f0,
+    /* Row 7 (pom-pom middle) */
+    4px 28px #ef4444, 8px 28px #ef4444, 12px 28px #ef4444, 16px 28px #ef4444, 20px 28px #ef4444, 24px 28px #b91c1c, 32px 28px #ffffff, 36px 28px #ffffff, 40px 28px #ffffff, 44px 28px #e2e8f0,
+    /* Row 8 (pom-pom bottom) */
+    4px 32px #ef4444, 8px 32px #ef4444, 12px 32px #ef4444, 16px 32px #ef4444, 20px 32px #ef4444, 24px 32px #b91c1c, 36px 32px #e2e8f0, 40px 32px #e2e8f0,
+    /* Row 9 (white brim top) */
+    0px 36px #ffffff, 4px 36px #ffffff, 8px 36px #ffffff, 12px 36px #ffffff, 16px 36px #ffffff, 20px 36px #ffffff, 24px 36px #ffffff, 28px 36px #e2e8f0,
+    /* Row 10 (white brim bottom) */
+    0px 40px #e2e8f0, 4px 40px #ffffff, 8px 40px #ffffff, 12px 40px #ffffff, 16px 40px #ffffff, 20px 40px #ffffff, 24px 40px #e2e8f0, 28px 40px #cbd5e1;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.25));
+}
+
+header {
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0284c7;
+  letter-spacing: 0.5px;
+}
+
+nav a {
+  color: #0284c7;
+  text-decoration: none;
+  margin-left: 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover, nav a.active {
+  border-bottom: 2px solid #0284c7;
+  color: #0369a1;
+}
+
+h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #0c4a6e;
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0284c7;
+  border-bottom: 1px solid #e0f2fe;
+  padding-bottom: 6px;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+p, ul {
+  margin-bottom: 16px;
+}
+
+ul {
+  padding-left: 22px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+.box {
+  margin-bottom: 24px;
+}
+
 pre, code {
   font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
   background-color: #f0f9ff;
