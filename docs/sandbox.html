@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Sandbox - Snow</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -60,8 +60,8 @@ while(val.count() [[ < 3 ]] (
   <script>
     const PROTO = "https:" + "//";
     const PYODIDE_URL = PROTO + "cdn.jsdelivr.net" + "/pyodide/v0.26.4/full/pyodide.js";
-    const REPO_RAW_BASE = PROTO + "https://githubusercontent.com" + "/tetragongd/snow/main";
-    const ADDON_FILES = ["fn.py", "fm.py", "fmm.py", "z.py", "clui.py", "snakecoords.py"];
+    const REPO_RAW_BASE = PROTO + "raw." + "githubusercontent.com" + "/tetragongd/snow/main";
+    const ADDON_FILES = ["fm.py", "fmm.py", "z.py", "clui.py", "snakecoords.py"];
 
     let pyodide = null;
 
@@ -83,6 +83,24 @@ while(val.count() [[ < 3 ]] (
       try {
         await loadScript(PYODIDE_URL);
         pyodide = await loadPyodide();
+
+        // Stub curses and patch urllib before snow or any addon runs
+        await pyodide.runPythonAsync(`
+import sys, types, urllib.request
+from pyodide.http import open_url
+
+curses_stub = types.ModuleType("curses")
+curses_stub.wrapper = lambda fn, *a, **kw: None
+sys.modules["curses"] = curses_stub
+
+def _browser_urlretrieve(url, filename):
+    content = open_url(url).read()
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(content)
+    return filename, None
+
+urllib.request.urlretrieve = _browser_urlretrieve
+        `);
 
         // Fetch the real 'snow' interpreter script
         const interpResp = await fetch(`${REPO_RAW_BASE}/snow`);
@@ -107,23 +125,6 @@ while(val.count() [[ < 3 ]] (
             }
           } catch (_) {}
         }
-
-        // Shim urllib.request.urlretrieve and stub curses so browser execution never crashes on missing C modules
-        await pyodide.runPythonAsync(`
-import sys, types, urllib.request
-from pyodide.http import open_url
-
-if "curses" not in sys.modules:
-    sys.modules["curses"] = types.ModuleType("curses")
-
-def _browser_urlretrieve(url, filename):
-    content = open_url(url).read()
-    with open(filename, "w", encoding="utf-8") as f:
-        f.write(content)
-    return filename, None
-
-urllib.request.urlretrieve = _browser_urlretrieve
-        `);
 
         statusEl.textContent = loadedAddons.length > 0
           ? `Mounted /etc/snow/packages: ${loadedAddons.join(", ")}`
@@ -153,7 +154,12 @@ urllib.request.urlretrieve = _browser_urlretrieve
         pyodide.FS.writeFile("/sandbox.snow", code);
 
         const result = await pyodide.runPythonAsync(`
-import sys, io, runpy
+import sys, io, types, runpy
+
+if "curses" not in sys.modules:
+    curses_stub = types.ModuleType("curses")
+    curses_stub.wrapper = lambda fn, *a, **kw: None
+    sys.modules["curses"] = curses_stub
 
 buf = io.StringIO()
 old_stdout, old_stderr = sys.stdout, sys.stderr
