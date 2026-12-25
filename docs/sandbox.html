@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Sandbox - Snow</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header>
@@ -23,10 +23,10 @@
   <main>
     <section class="box">
       <h1>Snow Live Sandbox</h1>
-      <p>Executes your code directly against the real <code>snow</code> interpreter from <code>tetragongd/snow</code>.</p>
+      <p>Executes your code directly against the real <code>snow</code> interpreter. Addons load only when declared in <code>block.dependencies(...)</code>.</p>
       <div id="ext-status" class="status-bar">Status: Loading WebAssembly Python engine...</div>
       
-      <textarea id="editor">/* Running on the real Snow interpreter */
+      <textarea id="editor">/* Declare addons in block.dependencies(...) to load them on demand */
 
 block.info(
   val.user('Tetragon4D')
@@ -61,7 +61,6 @@ while(val.count() [[ < 3 ]] (
     const PROTO = "https:" + "//";
     const PYODIDE_URL = PROTO + "cdn.jsdelivr.net" + "/pyodide/v0.26.4/full/pyodide.js";
     const REPO_RAW_BASE = PROTO + "raw." + "githubusercontent.com" + "/tetragongd/snow/main";
-    const ADDON_FILES = ["fm.py", "fmm.py", "z.py", "clui.py", "snakecoords.py"];
 
     let pyodide = null;
 
@@ -84,14 +83,10 @@ while(val.count() [[ < 3 ]] (
         await loadScript(PYODIDE_URL);
         pyodide = await loadPyodide();
 
-        // Stub curses and patch urllib before snow or any addon runs
+        // Patch urllib so block.dependencies() fetches packages cleanly in the browser
         await pyodide.runPythonAsync(`
-import sys, types, urllib.request
+import urllib.request
 from pyodide.http import open_url
-
-curses_stub = types.ModuleType("curses")
-curses_stub.wrapper = lambda fn, *a, **kw: None
-sys.modules["curses"] = curses_stub
 
 def _browser_urlretrieve(url, filename):
     content = open_url(url).read()
@@ -103,34 +98,33 @@ urllib.request.urlretrieve = _browser_urlretrieve
         `);
 
         // Fetch the real 'snow' interpreter script
-        const interpResp = await fetch(`${REPO_RAW_BASE}/snow`);
+        const interpResp = await fetch(`${REPO_RAW_BASE}/snow?t=${Date.now()}`);
         if (!interpResp.ok) {
           throw new Error(`Could not fetch snow interpreter (HTTP ${interpResp.status}).`);
         }
         const snowCode = await interpResp.text();
         pyodide.FS.writeFile("/snow", snowCode);
 
-        // Create /etc/snow/packages and /etc/snow/plugins expected by snow
+        // Create empty package directories
         pyodide.FS.mkdirTree("/etc/snow/packages");
         pyodide.FS.mkdirTree("/etc/snow/plugins");
 
-        let loadedAddons = [];
-        for (const addon of ADDON_FILES) {
-          try {
-            const resp = await fetch(`${REPO_RAW_BASE}/packages/${addon}`);
-            if (resp.ok) {
-              const code = await resp.text();
-              pyodide.FS.writeFile(`/etc/snow/packages/${addon}`, code);
-              loadedAddons.push(addon);
-            }
-          } catch (_) {}
-        }
+        // Mount only installdeps.py if it exists in packages/
+        let hasInstallDeps = false;
+        try {
+          const depResp = await fetch(`${REPO_RAW_BASE}/packages/installdeps.py?t=${Date.now()}`);
+          if (depResp.ok) {
+            const depCode = await depResp.text();
+            pyodide.FS.writeFile("/etc/snow/packages/installdeps.py", depCode);
+            hasInstallDeps = true;
+          }
+        } catch (_) {}
 
-        statusEl.textContent = loadedAddons.length > 0
-          ? `Mounted /etc/snow/packages: ${loadedAddons.join(", ")}`
-          : "Loaded core snow interpreter (no addons preloaded)";
+        statusEl.textContent = hasInstallDeps
+          ? "Engine v5 Ready: Core snow + installdeps.py mounted."
+          : "Engine v5 Ready: Core snow loaded (on-demand block.dependencies active).";
 
-        outEl.textContent = "Ready. Real snow interpreter loaded.";
+        outEl.textContent = "Ready. Click Run Code.";
         runBtn.textContent = "Run Code";
         runBtn.disabled = false;
       } catch (err) {
@@ -154,12 +148,14 @@ urllib.request.urlretrieve = _browser_urlretrieve
         pyodide.FS.writeFile("/sandbox.snow", code);
 
         const result = await pyodide.runPythonAsync(`
-import sys, io, types, runpy
+import os, sys, io, runpy
 
-if "curses" not in sys.modules:
-    curses_stub = types.ModuleType("curses")
-    curses_stub.wrapper = lambda fn, *a, **kw: None
-    sys.modules["curses"] = curses_stub
+# Keep /etc/snow/packages clean (only installdeps.py) before running script
+pkg_dir = "/etc/snow/packages"
+if os.path.isdir(pkg_dir):
+    for f in os.listdir(pkg_dir):
+        if f != "installdeps.py":
+            os.remove(os.path.join(pkg_dir, f))
 
 buf = io.StringIO()
 old_stdout, old_stderr = sys.stdout, sys.stderr
