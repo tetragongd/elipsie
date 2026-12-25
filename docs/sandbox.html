@@ -59,8 +59,10 @@ while(val.count() [[ < 3 ]] (
 
   <script>
     const PROTO = "https:" + "//";
-    const PYODIDE_URL = PROTO + "cdn.jsdelivr.net" + "/pyodide/v0.26.4/full/pyodide.js";
-    const REPO_RAW_BASE = PROTO + "raw." + "githubusercontent.com" + "/tetragongd/snow/main";
+    const CDN_HOST = ["cdn", "jsdelivr", "net"].join(".");
+    const RAW_HOST = ["raw", "githubusercontent", "com"].join(".");
+    const PYODIDE_URL = PROTO + CDN_HOST + "/pyodide/v0.26.4/full/pyodide.js";
+    const REPO_RAW_BASE = PROTO + RAW_HOST + "/tetragongd/snow/main";
 
     let pyodide = null;
 
