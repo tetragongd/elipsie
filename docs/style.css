@@ -6,24 +6,70 @@
 
 html {
   min-height: 100%;
-  background: #dce8f2 url("image2.png") center 35% / cover no-repeat fixed;
+  background: linear-gradient(180deg, #0b192c 0%, #1e3a5f 55%, #3b6998 100%) fixed;
+}
+
+/* Wavy 8px pixel-art snow piled up across the bottom of the screen (zero image files) */
+html::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  pointer-events: none;
+  z-index: 1;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+  background-size: 160px 72px;
+  background-image:
+    /* Top light-blue pixel highlight crust */
+    linear-gradient(to top,
+      transparent 0px, transparent 32px, #bae6fd 32px, #bae6fd 40px, transparent 40px),
+    linear-gradient(to top,
+      transparent 0px, transparent 40px, #bae6fd 40px, #bae6fd 48px, transparent 48px),
+    linear-gradient(to top,
+      transparent 0px, transparent 48px, #bae6fd 48px, #bae6fd 56px, transparent 56px),
+    linear-gradient(to top,
+      transparent 0px, transparent 56px, #e0f2fe 56px, #e0f2fe 64px, transparent 64px),
+    /* Stepped white pixel snow columns forming a repeating wave */
+    linear-gradient(to top, #ffffff 32px, transparent 32px),
+    linear-gradient(to top, #ffffff 40px, transparent 40px),
+    linear-gradient(to top, #ffffff 48px, transparent 48px),
+    linear-gradient(to top, #ffffff 56px, transparent 56px),
+    linear-gradient(to top, #ffffff 48px, transparent 48px),
+    linear-gradient(to top, #ffffff 40px, transparent 40px),
+    linear-gradient(to top, #ffffff 32px, transparent 32px),
+    linear-gradient(to top, #ffffff 24px, transparent 24px),
+    linear-gradient(to top, #ffffff 32px, transparent 32px),
+    linear-gradient(to top, #ffffff 40px, transparent 40px);
+  background-size:
+    160px 72px, 160px 72px, 160px 72px, 160px 72px,
+    16px 72px, 16px 72px, 16px 72px, 16px 72px, 16px 72px,
+    16px 72px, 16px 72px, 16px 72px, 16px 72px, 16px 72px;
+  background-position:
+    0px 0, 16px 0, 32px 0, 48px 0,
+    0px 0, 16px 0, 32px 0, 48px 0, 64px 0,
+    80px 0, 96px 0, 112px 0, 128px 0, 144px 0;
+  filter: drop-shadow(0 -3px 6px rgba(186, 230, 253, 0.35));
 }
 
 body {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.91) 100%);
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 248, 255, 0.94) 100%);
   color: #0f172a;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.65;
   max-width: 880px;
-  margin: 56px auto 36px auto;
+  margin: 56px auto 96px auto;
   padding: 28px 36px;
   border: 1px solid #bae6fd;
   border-top: 5px solid #ffffff;
   border-radius: 6px;
   box-shadow:
-    0 8px 28px rgba(15, 23, 42, 0.22),
-    0 0 18px rgba(255, 255, 255, 0.75);
+    0 8px 28px rgba(15, 23, 42, 0.35),
+    0 0 18px rgba(255, 255, 255, 0.5);
 }
 
 /* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image file) */
