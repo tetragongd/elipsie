@@ -7,17 +7,18 @@
 html {
   min-height: 100%;
   background:
-    /* Row 1 (highest pixel peak: y = 0..8px) */
-    conic-gradient(from 90deg at 16px 8px, #0000 75%, #ffffff 0) 32px calc(100% - 32px) / 80px 8px repeat-x fixed,
-    /* Row 2 (y = 8..16px) */
-    conic-gradient(from 90deg at 48px 8px, #0000 75%, #ffffff 0) 16px calc(100% - 24px) / 80px 8px repeat-x fixed,
-    /* Row 3 (y = 16..24px) */
-    conic-gradient(from 90deg at 64px 8px, #0000 75%, #ffffff 0) 8px calc(100% - 16px) / 80px 8px repeat-x fixed,
-    /* Row 4 (solid white base: y = 24..40px) */
-    linear-gradient(#ffffff, #ffffff) left bottom / 100% 16px no-repeat fixed,
+    /* Peak pixel block (x=32..64, y=24..32 from bottom) */
+    linear-gradient(#ffffff, #ffffff) 32px calc(100% - 24px) / 32px 8px repeat-x fixed,
+    /* Mid pixel block (x=16..80, y=16..24 from bottom) */
+    linear-gradient(#ffffff, #ffffff) 16px calc(100% - 16px) / 64px 8px repeat-x fixed,
+    /* Lower pixel block (x=0..96, y=8..16 from bottom) */
+    linear-gradient(#ffffff, #ffffff) 0px calc(100% - 8px) / 96px 8px repeat-x fixed,
+    /* Solid bottom snow base (y=0..8 from bottom) */
+    linear-gradient(#ffffff, #ffffff) 0px 100% / 100% 8px no-repeat fixed,
     /* Bright daylight winter sky */
     linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
 }
+
 
 body {
   position: relative;
