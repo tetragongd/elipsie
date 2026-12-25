@@ -6,19 +6,8 @@
 
 html {
   min-height: 100%;
-  background:
-    /* Top pixel step (32px wide every 128px) */
-    repeating-linear-gradient(90deg, transparent 0 32px, #ffffff 32px 64px, transparent 64px 128px) 0 calc(100% - 24px) / 100% 8px no-repeat fixed,
-    /* Middle pixel step (64px wide every 128px) */
-    repeating-linear-gradient(90deg, transparent 0 16px, #ffffff 16px 80px, transparent 80px 128px) 0 calc(100% - 16px) / 100% 8px no-repeat fixed,
-    /* Lower pixel step (96px wide every 128px) */
-    repeating-linear-gradient(90deg, #ffffff 0 96px, transparent 96px 128px) 0 calc(100% - 8px) / 100% 8px no-repeat fixed,
-    /* Solid bottom snow base */
-    linear-gradient(#ffffff, #ffffff) 0 100% / 100% 8px no-repeat fixed,
-    /* Bright daylight winter sky */
-    linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
+  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
 }
-
 
 body {
   position: relative;
@@ -36,7 +25,7 @@ body {
   box-shadow: 0 8px 24px rgba(14, 116, 144, 0.14);
 }
 
-/* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image file) */
+/* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image/SVG) */
 body::after {
   content: "";
   position: absolute;
@@ -218,4 +207,36 @@ footer {
   padding-top: 14px;
   font-size: 0.85rem;
   color: #64748b;
+}
+
+/* Pure CSS 2x1 pixel-art wavy snow line along the bottom (zero SVG/images) */
+footer::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 28px;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: -1;
+  box-shadow:
+    /* Wave cycle 1 (x = 2px..62px, rising & falling 1px per 2px step) */
+    2px -1px #ffffff, 4px -2px #ffffff, 6px -3px #ffffff, 8px -4px #ffffff,
+    10px -5px #ffffff, 12px -6px #ffffff, 14px -7px #ffffff, 16px -8px #ffffff,
+    18px -8px #ffffff, 20px -7px #ffffff, 22px -6px #ffffff, 24px -5px #ffffff,
+    26px -4px #ffffff, 28px -3px #ffffff, 30px -2px #ffffff, 32px -1px #ffffff,
+    34px 0px #ffffff, 36px 1px #ffffff, 38px 2px #ffffff, 40px 3px #ffffff,
+    42px 4px #ffffff, 44px 5px #ffffff, 46px 6px #ffffff, 48px 6px #ffffff,
+    50px 5px #ffffff, 52px 4px #ffffff, 54px 3px #ffffff, 56px 2px #ffffff,
+    58px 1px #ffffff, 60px 0px #ffffff, 62px -1px #ffffff,
+    /* Wave cycle 2 (x = 64px..126px) */
+    64px -2px #ffffff, 66px -3px #ffffff, 68px -4px #ffffff, 70px -5px #ffffff,
+    72px -6px #ffffff, 74px -7px #ffffff, 76px -8px #ffffff, 78px -8px #ffffff,
+    80px -7px #ffffff, 82px -6px #ffffff, 84px -5px #ffffff, 86px -4px #ffffff,
+    88px -3px #ffffff, 90px -2px #ffffff, 92px -1px #ffffff, 94px 0px #ffffff,
+    96px 1px #ffffff, 98px 2px #ffffff, 100px 3px #ffffff, 102px 4px #ffffff,
+    104px 5px #ffffff, 106px 6px #ffffff, 108px 6px #ffffff, 110px 5px #ffffff,
+    112px 4px #ffffff, 114px 3px #ffffff, 116px 2px #ffffff, 118px 1px #ffffff,
+    120px 0px #ffffff, 122px -1px #ffffff, 124px -2px #ffffff, 126px -3px #ffffff;
 }
