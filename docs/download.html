@@ -24,14 +24,14 @@
     <section class="box">
       <h1>Download Snow</h1>
       <p>Grab the latest Snow interpreter directly from the <code>tetragongd/snow</code> repository.</p>
-      <button id="raw-dl-btn" class="btn" onclick="downloadSnow()">Download raw snow binary</button>
+      <button id="raw-dl-btn" class="btn" onclick="downloadSnow()">Download snow.py</button>
       <a id="repo-btn" href="#" class="btn" style="margin-left: 10px;">View on GitHub</a>
       <div id="dl-status" class="status-bar" style="margin-top: 10px;"></div>
     </section>
 
     <section class="box">
       <h2>Quick Install</h2>
-      <p>Download <code>snow</code> into your PATH and make it executable:</p>
+      <p>Download <code>snow.py</code> into your PATH and make it executable:</p>
       <pre id="curl-cmd"></pre>
     </section>
 
@@ -59,8 +59,10 @@ sudo snow deinst fn</pre>
 
   <script>
     const proto = "https:" + "//";
-    const ghRepo = proto + "github.com" + "/tetragongd/snow";
-    const rawSnow = proto + "raw." + "githubusercontent.com" + "/tetragongd/snow/main/snow.py";
+    const ghHost = ["github", "com"].join(".");
+    const rawHost = ["raw", "githubusercontent", "com"].join(".");
+    const ghRepo = proto + ghHost + "/tetragongd/snow";
+    const rawSnow = proto + rawHost + "/tetragongd/snow/main/snow.py";
 
     document.getElementById("repo-btn").href = ghRepo;
     document.getElementById("curl-cmd").textContent =
@@ -72,12 +74,12 @@ sudo snow deinst fn</pre>
 
       btn.disabled = true;
       btn.textContent = "Downloading...";
-      status.textContent = "Fetching snow from GitHub...";
+      status.textContent = "Fetching snow.py from GitHub...";
 
       try {
         const response = await fetch(rawSnow);
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status} while fetching snow`);
+          throw new Error(`HTTP ${response.status} while fetching snow.py`);
         }
 
         const text = await response.text();
@@ -86,18 +88,18 @@ sudo snow deinst fn</pre>
 
         const tempLink = document.createElement("a");
         tempLink.href = blobUrl;
-        tempLink.download = "snow";
+        tempLink.download = "snow.py";
         document.body.appendChild(tempLink);
         tempLink.click();
         tempLink.remove();
 
         URL.revokeObjectURL(blobUrl);
-        status.textContent = "Saved 'snow' to your Downloads folder. Run 'chmod +x ~/Downloads/snow' to make it executable.";
+        status.textContent = "Saved 'snow.py' to your Downloads folder. Run 'chmod +x ~/Downloads/snow.py' to make it executable.";
       } catch (err) {
         status.textContent = "Download failed: " + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Download raw snow binary";
+        btn.textContent = "Download snow.py";
       }
     }
   </script>
