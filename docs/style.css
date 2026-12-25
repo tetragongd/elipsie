@@ -44,7 +44,7 @@ html {
 body {
   position: relative;
   z-index: 2;
-  background: #ffffff;
+  background-color: #ffffff;
   color: #0f172a;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.65;
@@ -57,7 +57,7 @@ body {
   box-shadow: 0 8px 24px rgba(14, 116, 144, 0.14);
 }
 
-/* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image/SVG) */
+/* 14x11 Pixel-Art Christmas Hat on top-right corner of the white card */
 body::after {
   content: "";
   position: absolute;
@@ -69,27 +69,16 @@ body::after {
   pointer-events: none;
   z-index: 20;
   box-shadow:
-    /* Row 0 (top peak) */
     16px 0 #ef4444, 20px 0 #ef4444, 24px 0 #ef4444, 28px 0 #b91c1c,
-    /* Row 1 */
     12px 4px #ef4444, 16px 4px #ef4444, 20px 4px #ef4444, 24px 4px #ef4444, 28px 4px #ef4444, 32px 4px #b91c1c,
-    /* Row 2 */
     12px 8px #ef4444, 16px 8px #ef4444, 20px 8px #ef4444, 24px 8px #ef4444, 28px 8px #ef4444, 32px 8px #ef4444, 36px 8px #b91c1c,
-    /* Row 3 */
     8px 12px #ef4444, 12px 12px #ef4444, 16px 12px #ef4444, 20px 12px #ef4444, 24px 12px #ef4444, 28px 12px #b91c1c, 32px 12px #ef4444, 36px 12px #ef4444, 40px 12px #b91c1c,
-    /* Row 4 (tip starts drooping down-right) */
     8px 16px #ef4444, 12px 16px #ef4444, 16px 16px #ef4444, 20px 16px #ef4444, 24px 16px #ef4444, 32px 16px #ef4444, 36px 16px #ef4444, 40px 16px #ef4444, 44px 16px #b91c1c,
-    /* Row 5 */
     4px 20px #ef4444, 8px 20px #ef4444, 12px 20px #ef4444, 16px 20px #ef4444, 20px 20px #ef4444, 24px 20px #b91c1c, 36px 20px #ef4444, 40px 20px #ef4444, 44px 20px #b91c1c,
-    /* Row 6 (pom-pom top starts on right) */
     4px 24px #ef4444, 8px 24px #ef4444, 12px 24px #ef4444, 16px 24px #ef4444, 20px 24px #ef4444, 24px 24px #b91c1c, 36px 24px #ffffff, 40px 24px #ffffff, 44px 24px #e2e8f0,
-    /* Row 7 (pom-pom middle) */
     4px 28px #ef4444, 8px 28px #ef4444, 12px 28px #ef4444, 16px 28px #ef4444, 20px 28px #ef4444, 24px 28px #b91c1c, 32px 28px #ffffff, 36px 28px #ffffff, 40px 28px #ffffff, 44px 28px #e2e8f0,
-    /* Row 8 (pom-pom bottom) */
     4px 32px #ef4444, 8px 32px #ef4444, 12px 32px #ef4444, 16px 32px #ef4444, 20px 32px #ef4444, 24px 32px #b91c1c, 36px 32px #e2e8f0, 40px 32px #e2e8f0,
-    /* Row 9 (white brim top) */
     0px 36px #ffffff, 4px 36px #ffffff, 8px 36px #ffffff, 12px 36px #ffffff, 16px 36px #ffffff, 20px 36px #ffffff, 24px 36px #ffffff, 28px 36px #e2e8f0,
-    /* Row 10 (white brim bottom) */
     0px 40px #e2e8f0, 4px 40px #ffffff, 8px 40px #ffffff, 12px 40px #ffffff, 16px 40px #ffffff, 20px 40px #ffffff, 24px 40px #e2e8f0, 28px 40px #cbd5e1;
   filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.25));
 }
@@ -156,7 +145,11 @@ li {
 }
 
 .box {
-  margin-bottom: 24px;
+  background-color: #f8fafc;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 22px;
 }
 
 pre, code {
