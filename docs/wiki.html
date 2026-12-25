@@ -3,6 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Wiki - Snow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">[ SNOW ]</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="sandbox.html">Sandbox</a>
+      <a href="wiki.html" class="active">Wiki</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="box">
+      <h1>Snow Language Wiki</h1>
+      <p>Reference manual for Snow core syntax, package paths, and standard addons.</p>
+    </section>
+
+    <section class="box">
+      <h2>1. Core Syntax</h2>
+      <ul>
+        <li><strong>Comments.</strong> Wrap single-line or multi-line comments in <code>/* your comment */</code>.</li>
+        <li><strong>Variables.</strong> Declare variables inside <code>block.info( val.name('value') )</code> and read them with <code>val.name</code>.</li>
+        <li><strong>Built-in CLI Arguments.</strong> Command-line arguments passed to a Snow script are built directly into the core interpreter and exposed as <code>val.argc</code>, <code>val.arg1</code>, <code>val.arg2</code>, and so on.</li>
+        <li><strong>Output.</strong> Print strings or variables with <code>pr('hi')</code> or <code>pr(val.name)</code>.</li>
+        <li><strong>Math Updates.</strong> Increment or decrement numeric variables directly using <code>+1 val.count</code> or <code>-1 val.count</code>.</li>
+        <li><strong>Conditionals.</strong> Branch with <code>for case [[ == 1 ]] val.x( ... ) or else( ... )</code>. Supported operators: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</li>
+        <li><strong>While Loops.</strong> Loop while a condition holds: <code>while(val.x() [[ &lt; 5 ]] ( +1 val.x ) or else ( pr('done') ))</code>.</li>
+        <li><strong>Dependencies.</strong> Auto-install and load addons or plugins on demand with <code>block.dependencies( z )</code>.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>2. Standard Addons &amp; Directories</h2>
+      <p>Snow loads Python addons from <code>/etc/snow/packages</code>, plugins from <code>/etc/snow/plugins</code>, and Snow executables from <code>~/.local/bin</code>:</p>
+      <ul>
+        <li><code>curses.py</code> &mdash; The original day-one TUI rendering addon for terminal interfaces.</li>
+        <li><code>clui.py</code> &mdash; Command Line User Interface addon for building interactive prompt shells (similar to <code>fdisk</code> or <code>iwctl</code>) rather than static CLI flags.</li>
+        <li><code>fn.py</code> &mdash; Adds reusable function support via <code>fn.define</code> and <code>fn.call</code>.</li>
+        <li><code>fm.py</code> &mdash; Full-featured file manager addon.</li>
+        <li><code>fmm.py</code> &mdash; Minimal file manager addon for lightweight scripts.</li>
+        <li><code>z.py</code> &mdash; Compression addon supporting <code>.snowzip</code> archives with dynamic magic byte reading via <code>val.magic</code>.</li>
+        <li><code>snakecoords.py</code> &mdash; Coordinate tracking helper for grid and game logic.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>3. Ecosystem Projects</h2>
+      <ul>
+        <li><strong>Ignity.</strong> Init system ported from Bash into Snow.</li>
+        <li><strong>ENano.</strong> Terminal text editor written in Snow.</li>
+        <li><strong>.snowzip.</strong> Native archive format managed by <code>z.py</code>.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>4. Contribute to the Wiki</h2>
+      <p>Built a Snow addon, plugin, or app? Add your project to the official directory by opening a Pull Request that updates <code>docs/wiki.html</code>:</p>
+      <ul>
+        <li><strong>Step 1:</strong> Fork the <code>tetragongd/snow</code> repository on GitHub.</li>
+        <li><strong>Step 2:</strong> Place your package file in <code>packages/&lt;name&gt;.py</code>, <code>packages/plugins/&lt;name&gt;</code>, or <code>packages/snow/&lt;name&gt;</code> (with a <code>register(snow)</code> function for Python addons).</li>
+        <li><strong>Step 3:</strong> Add a bullet item describing your project under <strong>Standard Addons</strong> or <strong>Ecosystem Projects</strong> in <code>docs/wiki.html</code>.</li>
+        <li><strong>Step 4:</strong> Submit a Pull Request to <code>main</code> so others can install it via <code>snow install</code>.</li>
+      </ul>
+      <a id="pr-btn" href="#" class="btn">Open a Pull Request</a>
+    </section>
+  </main>
+
+  <footer>
+    Created by Tetragon4D &bull; Hosted on GitHub Pages
+  </footer>
+
+  <script>
+    const proto = "https:" + "//";
+    document.getElementById("pr-btn").href = proto + "github.com" + "/tetragongd/snow/pulls";
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wiki - Snow</title>
   <link rel="stylesheet" href="style.css">
 </head>
