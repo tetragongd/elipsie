@@ -5,13 +5,160 @@
 }
 
 html {
+  position: relative;
   min-height: 100%;
   background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
 }
 
+/* Crisp 16px pixel-art wavy snow piled behind the main container along the bottom */
+html::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 16px;
+  height: 80px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+  box-shadow:
+    /* Wave 1 (0px - 144px) */
+    0px 48px #ffffff, 0px 40px #38bdf8,
+    16px 40px #ffffff, 16px 32px #38bdf8,
+    32px 32px #ffffff, 32px 24px #38bdf8,
+    48px 24px #ffffff, 48px 16px #38bdf8,
+    64px 32px #ffffff, 64px 24px #38bdf8,
+    80px 40px #ffffff, 80px 32px #38bdf8,
+    96px 48px #ffffff, 96px 40px #38bdf8,
+    112px 56px #ffffff, 112px 48px #38bdf8,
+    128px 48px #ffffff, 128px 40px #38bdf8,
+    144px 40px #ffffff, 144px 32px #38bdf8,
+    /* Wave 2 (160px - 304px) */
+    160px 48px #ffffff, 160px 40px #38bdf8,
+    176px 40px #ffffff, 176px 32px #38bdf8,
+    192px 32px #ffffff, 192px 24px #38bdf8,
+    208px 24px #ffffff, 208px 16px #38bdf8,
+    224px 32px #ffffff, 224px 24px #38bdf8,
+    240px 40px #ffffff, 240px 32px #38bdf8,
+    256px 48px #ffffff, 256px 40px #38bdf8,
+    272px 56px #ffffff, 272px 48px #38bdf8,
+    288px 48px #ffffff, 288px 40px #38bdf8,
+    304px 40px #ffffff, 304px 32px #38bdf8,
+    /* Wave 3 (320px - 464px) */
+    320px 48px #ffffff, 320px 40px #38bdf8,
+    336px 40px #ffffff, 336px 32px #38bdf8,
+    352px 32px #ffffff, 352px 24px #38bdf8,
+    368px 24px #ffffff, 368px 16px #38bdf8,
+    384px 32px #ffffff, 384px 24px #38bdf8,
+    400px 40px #ffffff, 400px 32px #38bdf8,
+    416px 48px #ffffff, 416px 40px #38bdf8,
+    432px 56px #ffffff, 432px 48px #38bdf8,
+    448px 48px #ffffff, 448px 40px #38bdf8,
+    464px 40px #ffffff, 464px 32px #38bdf8,
+    /* Wave 4 (480px - 624px) */
+    480px 48px #ffffff, 480px 40px #38bdf8,
+    496px 40px #ffffff, 496px 32px #38bdf8,
+    512px 32px #ffffff, 512px 24px #38bdf8,
+    528px 24px #ffffff, 528px 16px #38bdf8,
+    544px 32px #ffffff, 544px 24px #38bdf8,
+    560px 40px #ffffff, 560px 32px #38bdf8,
+    576px 48px #ffffff, 576px 40px #38bdf8,
+    592px 56px #ffffff, 592px 48px #38bdf8,
+    608px 48px #ffffff, 608px 40px #38bdf8,
+    624px 40px #ffffff, 624px 32px #38bdf8,
+    /* Wave 5 (640px - 784px) */
+    640px 48px #ffffff, 640px 40px #38bdf8,
+    656px 40px #ffffff, 656px 32px #38bdf8,
+    672px 32px #ffffff, 672px 24px #38bdf8,
+    688px 24px #ffffff, 688px 16px #38bdf8,
+    704px 32px #ffffff, 704px 24px #38bdf8,
+    720px 40px #ffffff, 720px 32px #38bdf8,
+    736px 48px #ffffff, 736px 40px #38bdf8,
+    752px 56px #ffffff, 752px 48px #38bdf8,
+    768px 48px #ffffff, 768px 40px #38bdf8,
+    784px 40px #ffffff, 784px 32px #38bdf8,
+    /* Wave 6 (800px - 944px) */
+    800px 48px #ffffff, 800px 40px #38bdf8,
+    816px 40px #ffffff, 816px 32px #38bdf8,
+    832px 32px #ffffff, 832px 24px #38bdf8,
+    848px 24px #ffffff, 848px 16px #38bdf8,
+    864px 32px #ffffff, 864px 24px #38bdf8,
+    880px 40px #ffffff, 880px 32px #38bdf8,
+    896px 48px #ffffff, 896px 40px #38bdf8,
+    912px 56px #ffffff, 912px 48px #38bdf8,
+    928px 48px #ffffff, 928px 40px #38bdf8,
+    944px 40px #ffffff, 944px 32px #38bdf8,
+    /* Wave 7 (960px - 1104px) */
+    960px 48px #ffffff, 960px 40px #38bdf8,
+    976px 40px #ffffff, 976px 32px #38bdf8,
+    992px 32px #ffffff, 992px 24px #38bdf8,
+    1008px 24px #ffffff, 1008px 16px #38bdf8,
+    1024px 32px #ffffff, 1024px 24px #38bdf8,
+    1040px 40px #ffffff, 1040px 32px #38bdf8,
+    1056px 48px #ffffff, 1056px 40px #38bdf8,
+    1072px 56px #ffffff, 1072px 48px #38bdf8,
+    1088px 48px #ffffff, 1088px 40px #38bdf8,
+    1104px 40px #ffffff, 1104px 32px #38bdf8,
+    /* Wave 8 (1120px - 1264px) */
+    1120px 48px #ffffff, 1120px 40px #38bdf8,
+    1136px 40px #ffffff, 1136px 32px #38bdf8,
+    1152px 32px #ffffff, 1152px 24px #38bdf8,
+    1168px 24px #ffffff, 1168px 16px #38bdf8,
+    1184px 32px #ffffff, 1184px 24px #38bdf8,
+    1200px 40px #ffffff, 1200px 32px #38bdf8,
+    1216px 48px #ffffff, 1216px 40px #38bdf8,
+    1232px 56px #ffffff, 1232px 48px #38bdf8,
+    1248px 48px #ffffff, 1248px 40px #38bdf8,
+    1264px 40px #ffffff, 1264px 32px #38bdf8,
+    /* Wave 9 (1280px - 1424px) */
+    1280px 48px #ffffff, 1280px 40px #38bdf8,
+    1296px 40px #ffffff, 1296px 32px #38bdf8,
+    1312px 32px #ffffff, 1312px 24px #38bdf8,
+    1328px 24px #ffffff, 1328px 16px #38bdf8,
+    1344px 32px #ffffff, 1344px 24px #38bdf8,
+    1360px 40px #ffffff, 1360px 32px #38bdf8,
+    1376px 48px #ffffff, 1376px 40px #38bdf8,
+    1392px 56px #ffffff, 1392px 48px #38bdf8,
+    1408px 48px #ffffff, 1408px 40px #38bdf8,
+    1424px 40px #ffffff, 1424px 32px #38bdf8,
+    /* Wave 10 (1440px - 1584px) */
+    1440px 48px #ffffff, 1440px 40px #38bdf8,
+    1456px 40px #ffffff, 1456px 32px #38bdf8,
+    1472px 32px #ffffff, 1472px 24px #38bdf8,
+    1488px 24px #ffffff, 1488px 16px #38bdf8,
+    1504px 32px #ffffff, 1504px 24px #38bdf8,
+    1520px 40px #ffffff, 1520px 32px #38bdf8,
+    1536px 48px #ffffff, 1536px 40px #38bdf8,
+    1552px 56px #ffffff, 1552px 48px #38bdf8,
+    1568px 48px #ffffff, 1568px 40px #38bdf8,
+    1584px 40px #ffffff, 1584px 32px #38bdf8,
+    /* Wave 11 (1600px - 1744px) */
+    1600px 48px #ffffff, 1600px 40px #38bdf8,
+    1616px 40px #ffffff, 1616px 32px #38bdf8,
+    1632px 32px #ffffff, 1632px 24px #38bdf8,
+    1648px 24px #ffffff, 1648px 16px #38bdf8,
+    1664px 32px #ffffff, 1664px 24px #38bdf8,
+    1680px 40px #ffffff, 1680px 32px #38bdf8,
+    1696px 48px #ffffff, 1696px 40px #38bdf8,
+    1712px 56px #ffffff, 1712px 48px #38bdf8,
+    1728px 48px #ffffff, 1728px 40px #38bdf8,
+    1744px 40px #ffffff, 1744px 32px #38bdf8,
+    /* Wave 12 (1760px - 1904px) */
+    1760px 48px #ffffff, 1760px 40px #38bdf8,
+    1776px 40px #ffffff, 1776px 32px #38bdf8,
+    1792px 32px #ffffff, 1792px 24px #38bdf8,
+    1808px 24px #ffffff, 1808px 16px #38bdf8,
+    1824px 32px #ffffff, 1824px 24px #38bdf8,
+    1840px 40px #ffffff, 1840px 32px #38bdf8,
+    1856px 48px #ffffff, 1856px 40px #38bdf8,
+    1872px 56px #ffffff, 1872px 48px #38bdf8,
+    1888px 48px #ffffff, 1888px 40px #38bdf8,
+    1904px 40px #ffffff, 1904px 32px #38bdf8;
+}
+
 body {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   background: #ffffff;
   color: #0f172a;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -23,52 +170,6 @@ body {
   border-top: 5px solid #ffffff;
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(14, 116, 144, 0.14);
-}
-
-/* Bright 8px pixel-art wavy snow piled behind the main container (pure CSS gradients, zero SVG/images) */
-body::before {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 80px;
-  pointer-events: none;
-  z-index: -1;
-  background-repeat: repeat-x;
-  background-image:
-    /* 8px light-blue pixel crust along top edge of each 16px column */
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#bae6fd, #bae6fd),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    linear-gradient(#7dd3fc, #7dd3fc),
-    /* Solid white pixel columns underneath */
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff);
-  background-size:
-    16px 8px, 16px 8px, 16px 8px, 16px 8px, 16px 8px,
-    16px 8px, 16px 8px, 16px 8px, 16px 8px, 16px 8px,
-    16px 32px, 16px 40px, 16px 48px, 16px 56px, 16px 48px,
-    16px 40px, 16px 32px, 16px 24px, 16px 32px, 16px 40px;
-  background-position:
-    0px 40px, 16px 32px, 32px 24px, 48px 16px, 64px 24px,
-    80px 32px, 96px 40px, 112px 48px, 128px 40px, 144px 32px,
-    0px 48px, 16px 40px, 32px 32px, 48px 24px, 64px 32px,
-    80px 40px, 96px 48px, 112px 56px, 128px 48px, 144px 40px;
 }
 
 /* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image file) */
