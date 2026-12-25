@@ -20,34 +20,48 @@
   <main>
     <section class="box">
       <h1>Download Snow</h1>
-      <p>Grab the latest interpreter source release or standard extension pack from GitHub Releases.</p>
-      <a href="https://github.com<your-username>/<repo-name>/releases/latest" class="btn">Latest Release (.tar.gz / .snowzip)</a>
+      <p>Grab the latest Snow interpreter directly from the <code>tetragongd/snow</code> repository.</p>
+      <a id="raw-dl-btn" href="#" class="btn">Download raw snow binary</a>
+      <a id="repo-btn" href="#" class="btn" style="margin-left: 10px;">View on GitHub</a>
     </section>
 
     <section class="box">
-      <h2>Manual Setup</h2>
-      <p>Clone the repository directly and make the interpreter executable:</p>
-      <pre>git clone https://github.com<your-username>/<repo-name>.git
-cd <repo-name>
-chmod +x snow.py</pre>
+      <h2>Quick Install</h2>
+      <p>Download <code>snow</code> into your PATH and make it executable:</p>
+      <pre id="curl-cmd"></pre>
     </section>
 
     <section class="box">
-      <h2>Installing Packages &amp; Extensions</h2>
-      <p>Use Snow's built-in package commands to fetch extensions, scripts, and plugins:</p>
-      <pre># Install an extension (e.g., curses, fn, z)
-snow install curses
-
-# Install a Snow script
-snow install -e ignity
+      <h2>Package Management Commands</h2>
+      <p>Manage addons (<code>/etc/snow/packages</code>), plugins (<code>/etc/snow/plugins</code>), and Snow apps (<code>~/.local/bin</code>):</p>
+      <pre># Install an addon (e.g., fn, fm, fmm, z, clui)
+sudo snow install fn
 
 # Install a plugin
-snow install -p myplugin</pre>
+sudo snow install -p myplugin
+
+# Install a Snow app
+snow install -s myapp
+
+# Update all installed packages or remove an addon
+sudo snow update
+sudo snow deinst fn</pre>
     </section>
   </main>
 
   <footer>
     Created by Tetragon4D &bull; Hosted on GitHub Pages
   </footer>
+
+  <script>
+    const proto = "https:" + "//";
+    const ghRepo = proto + "github.com" + "/tetragongd/snow";
+    const rawSnow = proto + "raw.githubusercontent.com" + "/tetragongd/snow/main/snow";
+
+    document.getElementById("raw-dl-btn").href = rawSnow;
+    document.getElementById("repo-btn").href = ghRepo;
+    document.getElementById("curl-cmd").textContent =
+      `sudo curl -fsSL ${rawSnow} -o /usr/local/bin/snow\nsudo chmod +x /usr/local/bin/snow`;
+  </script>
 </body>
 </html>
