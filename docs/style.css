@@ -7,14 +7,14 @@
 html {
   min-height: 100%;
   background:
-    /* Peak pixel block (x=32..64, y=24..32 from bottom) */
-    linear-gradient(#ffffff, #ffffff) 32px calc(100% - 24px) / 32px 8px repeat-x fixed,
-    /* Mid pixel block (x=16..80, y=16..24 from bottom) */
-    linear-gradient(#ffffff, #ffffff) 16px calc(100% - 16px) / 64px 8px repeat-x fixed,
-    /* Lower pixel block (x=0..96, y=8..16 from bottom) */
-    linear-gradient(#ffffff, #ffffff) 0px calc(100% - 8px) / 96px 8px repeat-x fixed,
-    /* Solid bottom snow base (y=0..8 from bottom) */
-    linear-gradient(#ffffff, #ffffff) 0px 100% / 100% 8px no-repeat fixed,
+    /* Top pixel step (32px wide every 128px) */
+    repeating-linear-gradient(90deg, transparent 0 32px, #ffffff 32px 64px, transparent 64px 128px) 0 calc(100% - 24px) / 100% 8px no-repeat fixed,
+    /* Middle pixel step (64px wide every 128px) */
+    repeating-linear-gradient(90deg, transparent 0 16px, #ffffff 16px 80px, transparent 80px 128px) 0 calc(100% - 16px) / 100% 8px no-repeat fixed,
+    /* Lower pixel step (96px wide every 128px) */
+    repeating-linear-gradient(90deg, #ffffff 0 96px, transparent 96px 128px) 0 calc(100% - 8px) / 100% 8px no-repeat fixed,
+    /* Solid bottom snow base */
+    linear-gradient(#ffffff, #ffffff) 0 100% / 100% 8px no-repeat fixed,
     /* Bright daylight winter sky */
     linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #e0f2fe 100%) fixed;
 }
