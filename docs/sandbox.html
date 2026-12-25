@@ -103,7 +103,7 @@ urllib.request.urlretrieve = _browser_urlretrieve
           throw new Error(`Could not fetch snow interpreter (HTTP ${interpResp.status}).`);
         }
         const snowCode = await interpResp.text();
-        pyodide.FS.writeFile("/snow", snowCode);
+        pyodide.FS.writeFile("/snow.py", snowCode);
 
         // Create empty package directories
         pyodide.FS.mkdirTree("/etc/snow/packages");
