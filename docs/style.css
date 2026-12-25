@@ -6,7 +6,23 @@
 
 html {
   min-height: 100%;
-  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #e0f2fe 85%, #ffffff 100%) fixed;
+  background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 50%, #f0f9ff 100%) fixed;
+}
+
+/* Wavy 8px pixel-art snow piled behind the main container along the bottom */
+html::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88px;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat-x;
+  background-position: bottom left;
+  background-size: 160px 88px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='160' height='88' shape-rendering='crispEdges'%3E%3Crect x='0' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='16' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='32' y='24' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='48' y='16' width='16' height='8' fill='%23bae6fd'/%3E%3Crect x='64' y='24' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='80' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='96' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='112' y='48' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='128' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='144' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='0' y='48' width='16' height='40' fill='%23ffffff'/%3E%3Crect x='16' y='40' width='16' height='48' fill='%23ffffff'/%3E%3Crect x='32' y='32' width='16' height='56' fill='%23ffffff'/%3E%3Crect x='48' y='24' width='16' height='64' fill='%23ffffff'/%3E%3Crect x='64' y='32' width='16' height='56' fill='%23ffffff'/%3E%3Crect x='80' y='40' width='16' height='48' fill='%23ffffff'/%3E%3Crect x='96' y='48' width='16' height='40' fill='%23ffffff'/%3E%3Crect x='112' y='56' width='16' height='32' fill='%23ffffff'/%3E%3Crect x='128' y='48' width='16' height='40' fill='%23ffffff'/%3E%3Crect x='144' y='40' width='16' height='48' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 
 body {
@@ -23,22 +39,6 @@ body {
   border-top: 5px solid #ffffff;
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(14, 116, 144, 0.14);
-}
-
-/* Bright, crisp 8px pixel-art wavy snow piled along the bottom (embedded SVG, zero image files) */
-body::before {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 80px;
-  pointer-events: none;
-  z-index: 10;
-  background-repeat: repeat-x;
-  background-position: bottom left;
-  background-size: 160px 80px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='160' height='80' shape-rendering='crispEdges'%3E%3Crect x='0' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='16' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='32' y='24' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='48' y='16' width='16' height='8' fill='%23bae6fd'/%3E%3Crect x='64' y='24' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='80' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='96' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='112' y='48' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='128' y='40' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='144' y='32' width='16' height='8' fill='%237dd3fc'/%3E%3Crect x='0' y='48' width='16' height='32' fill='%23ffffff'/%3E%3Crect x='16' y='40' width='16' height='40' fill='%23ffffff'/%3E%3Crect x='32' y='32' width='16' height='48' fill='%23ffffff'/%3E%3Crect x='48' y='24' width='16' height='56' fill='%23ffffff'/%3E%3Crect x='64' y='32' width='16' height='48' fill='%23ffffff'/%3E%3Crect x='80' y='40' width='16' height='40' fill='%23ffffff'/%3E%3Crect x='96' y='48' width='16' height='32' fill='%23ffffff'/%3E%3Crect x='112' y='56' width='16' height='24' fill='%23ffffff'/%3E%3Crect x='128' y='48' width='16' height='32' fill='%23ffffff'/%3E%3Crect x='144' y='40' width='16' height='40' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 
 /* 14x11 Pixel-Art Christmas Hat drawn with pure CSS box-shadow pixels (no image file) */
