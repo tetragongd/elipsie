@@ -1,10 +1,10 @@
 # Snow
 
-**Snow** (originally created as **Snow** `U+2026`) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
+**Snow** (originally created as **ElipsiE** `U+2026`) is a lightweight, extensible scripting language and single-file package manager created by **Tetragon4D** (`tetragongd`).
 
 * **CLI Command:** `snow`
 * **Original Name:** Snow (`…`)
-* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created Snow.
+* **Origin Story:** Named after a massive snowstorm that knocked out Tetragon4D's power for three days just one week after he originally created ElipsiE.
 * **Package Directories:** `/etc/snow/packages` (addons), `/etc/snow/plugins` (plugins), `~/.local/bin` (Snow apps)
 
 ---
