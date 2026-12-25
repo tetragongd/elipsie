@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Download - Snow</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,8 +24,9 @@
     <section class="box">
       <h1>Download Snow</h1>
       <p>Grab the latest Snow interpreter directly from the <code>tetragongd/snow</code> repository.</p>
-      <a id="raw-dl-btn" href="#" class="btn">Download raw snow binary</a>
+      <button id="raw-dl-btn" class="btn" onclick="downloadSnow()">Download raw snow binary</button>
       <a id="repo-btn" href="#" class="btn" style="margin-left: 10px;">View on GitHub</a>
+      <div id="dl-status" class="status-bar" style="margin-top: 10px;"></div>
     </section>
 
     <section class="box">
@@ -56,12 +60,46 @@ sudo snow deinst fn</pre>
   <script>
     const proto = "https:" + "//";
     const ghRepo = proto + "github.com" + "/tetragongd/snow";
-    const rawSnow = proto + "raw.githubusercontent.com" + "/tetragongd/snow/main/snow";
+    const rawSnow = proto + "raw." + "githubusercontent.com" + "/tetragongd/snow/main/snow";
 
-    document.getElementById("raw-dl-btn").href = rawSnow;
     document.getElementById("repo-btn").href = ghRepo;
     document.getElementById("curl-cmd").textContent =
       `sudo curl -fsSL ${rawSnow} -o /usr/local/bin/snow\nsudo chmod +x /usr/local/bin/snow`;
+
+    async function downloadSnow() {
+      const btn = document.getElementById("raw-dl-btn");
+      const status = document.getElementById("dl-status");
+
+      btn.disabled = true;
+      btn.textContent = "Downloading...";
+      status.textContent = "Fetching snow from GitHub...";
+
+      try {
+        const response = await fetch(rawSnow);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} while fetching snow`);
+        }
+
+        const text = await response.text();
+        const blob = new Blob([text], { type: "text/x-python" });
+        const blobUrl = URL.createObjectURL(blob);
+
+        const tempLink = document.createElement("a");
+        tempLink.href = blobUrl;
+        tempLink.download = "snow";
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        tempLink.remove();
+
+        URL.revokeObjectURL(blobUrl);
+        status.textContent = "Saved 'snow' to your Downloads folder. Run 'chmod +x ~/Downloads/snow' to make it executable.";
+      } catch (err) {
+        status.textContent = "Download failed: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Download raw snow binary";
+      }
+    }
   </script>
 </body>
 </html>
