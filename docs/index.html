@@ -22,8 +22,8 @@
       <h1>Lightweight. Readable. Extensible.</h1>
       <p>
         Snow (formerly ElipsiE) is a lightweight scripting language created by Tetragon4D. 
-        Built around readable dot-method actions, English-like <code>for case</code> loops, 
-        and a modular Python extension system.
+        Built around readable block definitions, English-like <code>for case</code> conditionals, 
+        and a modular Python addon system.
       </p>
       <a href="download.html" class="btn">Download Snow</a>
       <a href="sandbox.html" class="btn" style="margin-left: 10px;">Try in Sandbox</a>
@@ -31,26 +31,28 @@
 
     <section class="box">
       <h2>Quick Example</h2>
-      <pre>ignore.line( [[ Snow Example Script ]] )
+      <pre>/* Snow Example Script */
 
 block.info(
-  var.greeting(val="Hello from Snow!")
-  var.count(val=3)
+  val.greeting('Hello from Snow!')
+  val.count(1)
 )
 
-output(val.greeting)
+pr(val.greeting)
 
-for case 1..3 (
-  output("Running iteration...")
+for case [[ == 1 ]] val.count(
+  pr('Count is 1!')
+) or else(
+  pr('Count is not 1.')
 )</pre>
     </section>
 
     <section class="box">
       <h2>Core Highlights</h2>
       <ul>
-        <li><strong>Zero Bloat:</strong> Tiny interpreter footprint designed for fast CLI automation and system tooling.</li>
-        <li><strong>Built-in Package Manager:</strong> Install extensions, scripts, and plugins directly via <code>snow install</code>.</li>
-        <li><strong>Modular Extensions:</strong> Extend the core interpreter with <code>curses.py</code>, <code>fn.py</code>, <code>fm.py</code>, <code>z.py</code>, and more.</li>
+        <li><strong>Zero Bloat.</strong> Tiny single-file Python interpreter designed for fast CLI automation and system tooling.</li>
+        <li><strong>Built-in Package Manager.</strong> Install addons, plugins, and Snow apps directly via <code>snow install</code>.</li>
+        <li><strong>Auto-Dependency Resolution.</strong> Declare required packages in <code>block.dependencies(...)</code> and Snow fetches them automatically.</li>
       </ul>
     </section>
   </main>
